@@ -68,81 +68,77 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
 
   if (works.length === 0) {
     return (
-      <div className="card">
-        <p style={{ margin: 0 }}>
-          Belum ada karya. <Link href="/catat">Catat karya pertamamu</Link>.
-        </p>
+      <div className="empty">
+        <p>Belum ada karya yang kamu catat.</p>
+        <Link href="/catat" className="btn btn-seal">
+          Catat karya pertamamu
+        </Link>
       </div>
     );
   }
 
   return (
-    <div className="stack">
-      <div style={{ maxWidth: 420 }}>
+    <div>
+      <div className="works-toolbar">
         <label htmlFor="certname">Nama di sertifikat</label>
-        <input id="certname" type="text" maxLength={120} value={displayName} onChange={(e) => nameStore.set(e.target.value)} placeholder={ownerName} />
-        <span className="muted small">Kosongkan untuk memakai email yang disamarkan. Disimpan di browser ini saja.</span>
+        <input
+          id="certname"
+          type="text"
+          maxLength={120}
+          autoComplete="name"
+          aria-describedby="certname-hint"
+          value={displayName}
+          onChange={(e) => nameStore.set(e.target.value)}
+          placeholder={ownerName}
+        />
+        <span id="certname-hint" className="hint">
+          Kosongkan untuk memakai email yang disamarkan. Disimpan di browser ini saja.
+        </span>
       </div>
-    <table className="works">
-      <thead>
-        <tr>
-          <th>Karya</th>
-          <th className="hide-sm">Sidik digital</th>
-          <th>Status</th>
-          <th />
-        </tr>
-      </thead>
-      <tbody>
+
+      <ul className="works" aria-label="Daftar karya">
         {works.map((w) => {
           const tx = w.tx_hash ? explorerTxUrl(w.tx_hash) : null;
+          const status = w.status === "submitting" ? "pending" : w.status;
           return (
-            <tr key={w.id}>
-              <td>
-                {w.title ?? <span className="muted">Tanpa judul</span>}
-                <div className="muted small">
-                  {w.block_time ? formatWaktu(new Date(w.block_time).getTime() / 1000).wib : sentLabel(w.created_at)}
+            <li key={w.id} className="work">
+              <div>
+                <h3 className="work-title">{w.title ?? <span className="untitled">Tanpa judul</span>}</h3>
+                <div className="work-meta">
+                  <span>{w.block_time ? formatWaktu(new Date(w.block_time).getTime() / 1000).wib : sentLabel(w.created_at)}</span>
+                  <button
+                    type="button"
+                    className="work-hash"
+                    aria-label={copied === w.id ? "Hash tersalin" : `Salin hash ${w.hash}`}
+                    onClick={() => {
+                      navigator.clipboard.writeText(w.hash);
+                      setCopied(w.id);
+                    }}
+                  >
+                    {copied === w.id ? "Tersalin" : shortHash(w.hash)}
+                  </button>
                 </div>
-              </td>
-              <td className="hide-sm">
-                <button
-                  className="mono small"
-                  style={{ background: "none", border: 0, padding: 0, cursor: "pointer", color: "inherit" }}
-                  title="Salin hash"
-                  onClick={() => {
-                    navigator.clipboard.writeText(w.hash);
-                    setCopied(w.id);
-                  }}
-                >
-                  {copied === w.id ? "Tersalin" : shortHash(w.hash)}
-                </button>
-              </td>
-              <td>
-                <span className={`badge ${w.status === "submitting" ? "pending" : w.status}`}>{LABEL[w.status]}</span>
+              </div>
+              <div className="work-status">
+                <span className={`chip ${status}`}>{LABEL[w.status]}</span>
                 {tx && (
-                  <div className="small">
-                    <a href={tx} target="_blank" rel="noreferrer">
-                      Lihat transaksi
-                    </a>
-                  </div>
+                  <a href={tx} target="_blank" rel="noreferrer">
+                    Transaksi
+                  </a>
                 )}
-                {w.status === "duplicate" && (
-                  <div className="small">
-                    <Link href={`/verifikasi?hash=${w.hash}`}>Lihat catatan</Link>
-                  </div>
-                )}
-              </td>
-              <td style={{ textAlign: "right" }}>
+                {w.status === "duplicate" && <Link href={`/verifikasi?hash=${w.hash}`}>Lihat catatan</Link>}
+              </div>
+              <div className="work-action">
                 {w.status === "anchored" && (
-                  <button className="btn btn-ghost" style={{ padding: "8px 14px" }} disabled={busy === w.id} onClick={() => certificate(w)}>
+                  <button className="btn btn-ghost btn-sm" disabled={busy === w.id} onClick={() => certificate(w)}>
                     {busy === w.id ? "Membuat…" : "Unduh sertifikat"}
                   </button>
                 )}
-              </td>
-            </tr>
+              </div>
+            </li>
           );
         })}
-      </tbody>
-    </table>
+      </ul>
     </div>
   );
 }

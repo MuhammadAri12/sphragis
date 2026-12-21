@@ -12,35 +12,42 @@ async function Works() {
   const user = await currentUser();
   if (!user) {
     return (
-      <Link href="/login?next=/dashboard" className="btn">
-        Masuk dengan email
-      </Link>
+      <div className="empty">
+        <p>Masuk untuk melihat karya yang sudah kamu catat.</p>
+        <Link href="/login?next=/dashboard" className="btn">
+          Masuk dengan email
+        </Link>
+      </div>
     );
   }
   const { data, error } = await (await supabaseServer())
     .from("works")
     .select("id,title,hash,status,tx_hash,block_number,block_time,created_at")
     .order("created_at", { ascending: false });
-  if (error) return <div className="result err small">Gagal memuat karya: {error.message}</div>;
+  if (error)
+    return (
+      <div className="result err" role="alert">
+        <p>Gagal memuat karya: {error.message}</p>
+      </div>
+    );
   return <WorksTable works={(data ?? []) as WorkView[]} email={user.email} />;
 }
 
 export default function DashboardPage() {
   return (
     <div className="container">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 16, flexWrap: "wrap", marginBottom: 24 }}>
+      <header className="page-head page-head-row">
         <div>
-          <h1 style={{ marginBottom: 4 }}>Karyaku</h1>
-          <p className="muted" style={{ margin: 0 }}>
-            Karya yang menunggu akan tercatat di blockchain dalam beberapa menit.
-          </p>
+          <p className="eyebrow">Karyaku</p>
+          <h1>Karyaku</h1>
+          <p className="lead">Karya yang menunggu akan tercatat di blockchain dalam beberapa menit.</p>
         </div>
         <Link href="/catat" className="btn btn-seal">
           Catat karya baru
         </Link>
-      </div>
+      </header>
       {supabaseConfigured() ? (
-        <Suspense fallback={<p className="muted">Memuat…</p>}>
+        <Suspense fallback={<p className="status-line">Memuat…</p>}>
           <Works />
         </Suspense>
       ) : (

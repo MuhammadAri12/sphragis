@@ -69,27 +69,28 @@ export function WalletRegister() {
       </p>
       <FileHasher onHashed={onHashed} />
       {state.kind === "ready" && (
-        <div className="card stack">
+        <div className="sheet stack">
           <div>
-            <label>Sidik digital (SHA-256)</label>
-            <div className="mono">{state.hash}</div>
+            <p className="sheet-title" style={{ marginBottom: 8 }}>Sidik digital (SHA-256)</p>
+            <div className="hash-out">{state.hash}</div>
           </div>
           <div>
-            <label htmlFor="wtitle">Judul untuk sertifikat (opsional, tidak ditulis ke blockchain)</label>
-            <input id="wtitle" type="text" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={state.fileName} />
+            <label htmlFor="wtitle">Judul untuk sertifikat <span className="muted" style={{ fontWeight: 400 }}>(opsional)</span></label>
+            <input id="wtitle" aria-describedby="wtitle-hint" type="text" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={state.fileName} />
+            <span id="wtitle-hint" className="hint">Hanya dicetak di sertifikat, tidak ditulis ke blockchain.</span>
           </div>
-          <button className="btn btn-seal" onClick={() => submit(state.hash)}>
+          <button className="btn btn-seal btn-block" onClick={() => submit(state.hash)}>
             Catat dengan wallet
           </button>
         </div>
       )}
       <div aria-live="polite">
-        {state.kind === "checking" && <p className="muted">Memeriksa blockchain…</p>}
-        {state.kind === "signing" && <p className="muted">Konfirmasi transaksi di wallet-mu, lalu tunggu sebentar…</p>}
+        {state.kind === "checking" && <p className="status-line">Memeriksa blockchain…</p>}
+        {state.kind === "signing" && <p className="status-line">Konfirmasi transaksi di wallet-mu, lalu tunggu sebentar…</p>}
         {state.kind === "exists" && (
           <div className="result warn">
             <h3>Sudah tercatat</h3>
-            <p className="small">File yang persis sama sudah tercatat sejak {formatWaktu(state.record.timestamp).wib}. Pencatatan pertama yang berlaku.</p>
+            <p>File yang persis sama sudah tercatat sejak {formatWaktu(state.record.timestamp).wib}. Pencatatan pertama yang berlaku.</p>
             <RecordFacts record={state.record} />
           </div>
         )}
@@ -97,14 +98,14 @@ export function WalletRegister() {
           <div className="result ok">
             <h3>Tercatat</h3>
             <RecordFacts record={state.record} txHash={state.txHash} />
-            <button className="btn" style={{ marginTop: 16 }} onClick={() => certificate(state)}>
+            <button className="btn" style={{ marginTop: 20 }} onClick={() => certificate(state)}>
               Unduh sertifikat
             </button>
           </div>
         )}
         {state.kind === "error" && (
           <div className="result err">
-            <p className="small" style={{ margin: 0 }}>{state.message}</p>
+            <p>{state.message}</p>
           </div>
         )}
       </div>

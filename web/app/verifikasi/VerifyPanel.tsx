@@ -64,9 +64,9 @@ export function VerifyPanel({ initialHash }: { initialHash?: string }) {
     <div className="stack">
       <FileHasher onHashed={(h) => check(h)} hint="File tidak di-upload. Kami hanya mencocokkan sidik digitalnya." />
       <div>
-        <label htmlFor="hash">…atau tempel hash SHA-256</label>
-        <div style={{ display: "flex", gap: 8 }}>
-          <input id="hash" type="text" className="mono" value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="0x…" />
+        <label htmlFor="hash">Atau tempel hash SHA-256</label>
+        <div className="input-row">
+          <input id="hash" type="text" className="mono" value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="0x…" autoComplete="off" spellCheck={false} />
           <button className="btn" onClick={checkPasted} disabled={!pasted.trim()}>
             Periksa
           </button>
@@ -74,18 +74,18 @@ export function VerifyPanel({ initialHash }: { initialHash?: string }) {
       </div>
 
       <div aria-live="polite">
-        {state.kind === "checking" && <p className="muted">Memeriksa langsung ke blockchain…</p>}
+        {state.kind === "checking" && <p className="status-line">Memeriksa langsung ke blockchain…</p>}
         {state.kind === "found" && (
           <div className="result ok">
             <h3>Tercatat</h3>
-            <p className="small">File ini sudah tercatat di blockchain sejak waktu di bawah.</p>
+            <p>File ini sudah tercatat di blockchain sejak waktu di bawah.</p>
             <RecordFacts record={state.record} />
           </div>
         )}
         {state.kind === "missing" && (
           <div className="result warn">
             <h3>Belum pernah tercatat</h3>
-            <p className="small">
+            <p>
               Tidak ada catatan untuk hash <span className="mono">{state.hash}</span>. Pastikan file-nya persis sama
               (perubahan sekecil apa pun menghasilkan hash berbeda).
             </p>
@@ -93,7 +93,7 @@ export function VerifyPanel({ initialHash }: { initialHash?: string }) {
         )}
         {state.kind === "error" && (
           <div className="result err">
-            <p style={{ margin: 0 }}>{state.message}</p>
+            <p>{state.message}</p>
           </div>
         )}
       </div>

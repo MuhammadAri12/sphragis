@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Fraunces, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { SiteNav } from "@/components/SiteNav";
 import { SphragisMark } from "@/components/SphragisMark";
 import "./globals.css";
 
@@ -14,27 +15,36 @@ export const metadata: Metadata = {
     "Catat sidik digital desain, tulisan, atau kode ke blockchain. Kalau karyamu dijiplak, kamu punya bukti siapa yang lebih dulu.",
 };
 
+export const viewport: Viewport = {
+  themeColor: "#f4f0e6",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="id" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
       <body>
         <header className="site-header">
           <div className="container">
-            <Link href="/" className="brand">
+            <Link href="/" className="brand" aria-label="Sphragis, ke beranda">
               <SphragisMark size={28} className="brand-mark" />
-              Sphragis
+              <span className="brand-name">Sphragis</span>
             </Link>
-            <nav className="nav" aria-label="Utama">
-              <Link href="/catat">Catat</Link>
-              <Link href="/verifikasi">Verifikasi</Link>
-              <Link href="/dashboard">Karyaku</Link>
-            </nav>
+            <SiteNav />
           </div>
         </header>
         <main>{children}</main>
         <footer className="site-footer">
           <div className="container">
-            Sphragis mencatat hash karya ke blockchain publik. Pelengkap, bukan pengganti, pencatatan ciptaan di DJKI.
+            <span className="footer-brand">
+              <SphragisMark size={20} className="brand-mark" />
+              Sphragis
+            </span>
+            <p>
+              Mencatat sidik digital karya ke blockchain publik. Pelengkap, bukan pengganti, pencatatan ciptaan di DJKI.
+            </p>
           </div>
         </footer>
       </body>

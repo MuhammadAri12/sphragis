@@ -9,23 +9,47 @@ export function RecordFacts({ record, txHash }: { record: ChainRecord; txHash?: 
   const txUrl = txHash && chain.blockExplorers ? `${chain.blockExplorers.default.url}/tx/${txHash}` : null;
   return (
     <dl className="facts">
-      <dt>Waktu</dt>
-      <dd>
-        {w.wib}
-        <br />
-        <span className="muted small">{w.utc}</span>
-      </dd>
-      <dt>Hash</dt>
-      <dd className="mono">{record.hash}</dd>
-      <dt>Pencatat</dt>
-      <dd className="mono">{addrUrl ? <a href={addrUrl} target="_blank" rel="noreferrer">{record.registrant}</a> : record.registrant}</dd>
-      <dt>Jaringan</dt>
-      <dd>{chain.name}</dd>
+      <div>
+        <dt>Waktu</dt>
+        <dd>
+          {w.wib}
+          <br />
+          <span className="muted small">{w.utc}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>Sidik digital</dt>
+        <dd className="mono">{record.hash}</dd>
+      </div>
+      <div>
+        <dt>Pencatat</dt>
+        <dd className="mono">
+          {addrUrl ? (
+            <a href={addrUrl} target="_blank" rel="noreferrer">
+              {record.registrant}
+            </a>
+          ) : (
+            record.registrant
+          )}
+        </dd>
+      </div>
+      <div>
+        <dt>Jaringan</dt>
+        <dd>{chain.name}</dd>
+      </div>
       {txHash && (
-        <>
+        <div>
           <dt>Transaksi</dt>
-          <dd className="mono">{txUrl ? <a href={txUrl} target="_blank" rel="noreferrer">{txHash}</a> : txHash}</dd>
-        </>
+          <dd className="mono">
+            {txUrl ? (
+              <a href={txUrl} target="_blank" rel="noreferrer">
+                {txHash}
+              </a>
+            ) : (
+              txHash
+            )}
+          </dd>
+        </div>
       )}
     </dl>
   );

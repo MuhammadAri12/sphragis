@@ -12,20 +12,25 @@ async function Panel({ searchParams }: Pick<PageProps<"/verifikasi">, "searchPar
 
 export default function VerifikasiPage(props: PageProps<"/verifikasi">) {
   return (
-    <div className="container grid-2">
-      <section>
+    <div className="container">
+      <header className="page-head">
+        <p className="eyebrow">Verifikasi</p>
         <h1>Verifikasi karya</h1>
-        <p className="muted">
-          Siapa saja bisa memeriksa. Taruh file atau tempel hash-nya, dan halaman ini membaca catatan langsung dari
-          blockchain, tanpa perlu memercayai server kami.
+        <p className="lead">
+          Siapa saja bisa memeriksa. Pilih file atau tempel hash-nya; halaman ini membaca catatan langsung dari blockchain,
+          tanpa perlu memercayai server kami.
         </p>
-        <Suspense fallback={<p className="muted">Memuat…</p>}>
-          <Panel searchParams={props.searchParams} />
-        </Suspense>
-      </section>
-      <section>
-        <Limitations />
-      </section>
+      </header>
+      <div className="split">
+        <section aria-label="Pemeriksaan">
+          <Suspense fallback={<p className="status-line">Memuat…</p>}>
+            <Panel searchParams={props.searchParams} />
+          </Suspense>
+        </section>
+        <aside>
+          <Limitations />
+        </aside>
+      </div>
     </div>
   );
 }

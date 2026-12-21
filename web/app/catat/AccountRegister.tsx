@@ -44,33 +44,34 @@ export function AccountRegister() {
     <div className="stack">
       <FileHasher onHashed={(hash, file) => setState({ kind: "ready", hash, fileName: file.name })} />
       {state.kind === "ready" && (
-        <div className="card stack">
+        <div className="sheet stack">
           <div>
-            <label>Sidik digital (SHA-256)</label>
-            <div className="mono">{state.hash}</div>
+            <p className="sheet-title" style={{ marginBottom: 8 }}>Sidik digital (SHA-256)</p>
+            <div className="hash-out">{state.hash}</div>
           </div>
           <div>
-            <label htmlFor="title">Judul karya (opsional, tidak ditulis ke blockchain)</label>
-            <input id="title" type="text" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={state.fileName} />
+            <label htmlFor="title">Judul karya <span className="muted" style={{ fontWeight: 400 }}>(opsional)</span></label>
+            <input id="title" aria-describedby="title-hint" type="text" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={state.fileName} />
+            <span id="title-hint" className="hint">Hanya disimpan untuk daftarmu, tidak ditulis ke blockchain.</span>
           </div>
-          <button className="btn btn-seal" onClick={() => submit(state.hash)}>
+          <button className="btn btn-seal btn-block" onClick={() => submit(state.hash)}>
             Catat karya ini
           </button>
         </div>
       )}
       <div aria-live="polite">
-        {state.kind === "sending" && <p className="muted">Mengirim…</p>}
+        {state.kind === "sending" && <p className="status-line">Mengirim…</p>}
         {state.kind === "queued" && (
           <div className="result ok">
             <h3>Masuk antrean</h3>
-            <p className="small" style={{ margin: 0 }}>
+            <p>
               Karyamu akan tercatat di blockchain dalam beberapa menit. Pantau statusnya di <Link href="/dashboard">Karyaku</Link>.
             </p>
           </div>
         )}
         {state.kind === "already-queued" && (
           <div className="result warn">
-            <p className="small" style={{ margin: 0 }}>
+            <p>
               Kamu sudah pernah mengirim file ini. Lihat di <Link href="/dashboard">Karyaku</Link>.
             </p>
           </div>
@@ -78,7 +79,7 @@ export function AccountRegister() {
         {state.kind === "on-chain" && (
           <div className={`result ${state.mine ? "ok" : "warn"}`}>
             <h3>{state.mine ? "Sudah tercatat atas namamu" : "Sudah tercatat oleh pihak lain"}</h3>
-            <p className="small">
+            <p>
               {state.mine
                 ? "File ini sudah tercatat sebelumnya lewat akunmu."
                 : `File yang persis sama sudah tercatat sejak ${formatWaktu(state.record.timestamp).wib} oleh pihak lain. Pencatatan pertama yang berlaku.`}
@@ -88,7 +89,7 @@ export function AccountRegister() {
         )}
         {state.kind === "error" && (
           <div className="result err">
-            <p className="small" style={{ margin: 0 }}>{state.message}</p>
+            <p>{state.message}</p>
           </div>
         )}
       </div>

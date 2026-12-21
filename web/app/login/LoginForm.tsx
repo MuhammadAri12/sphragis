@@ -23,7 +23,7 @@ export function LoginForm({ next, failed }: { next: string; failed: boolean }) {
     return (
       <div className="result ok">
         <h3>Cek emailmu</h3>
-        <p className="small" style={{ margin: 0 }}>
+        <p>
           Kami mengirim tautan masuk ke <strong>{email}</strong>. Buka tautan itu di perangkat ini.
         </p>
       </div>
@@ -34,12 +34,16 @@ export function LoginForm({ next, failed }: { next: string; failed: boolean }) {
     <form onSubmit={submit} className="stack">
       <div>
         <label htmlFor="email">Email</label>
-        <input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input id="email" type="email" inputMode="email" required autoComplete="email" placeholder="nama@contoh.id" value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
-      <button className="btn" disabled={state === "sending"}>
+      <button className="btn btn-seal btn-block" disabled={state === "sending"}>
         {state === "sending" ? "Mengirim…" : "Kirim tautan masuk"}
       </button>
-      {state === "error" && <p className="small" style={{ color: "var(--seal)" }}>Gagal masuk. Coba kirim ulang tautannya.</p>}
+      {state === "error" && (
+        <div className="result err" role="alert">
+          <p>Gagal masuk. Coba kirim ulang tautannya.</p>
+        </div>
+      )}
     </form>
   );
 }

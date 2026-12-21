@@ -24,14 +24,22 @@ export function FileHasher({ onHashed, hint }: Props) {
     onHashed(hash, file);
   }
 
+  const pct = progress === null ? null : Math.round(progress * 100);
+
   return (
     <div>
       <div
         className={`drop${active ? " active" : ""}`}
         role="button"
         tabIndex={0}
+        aria-describedby="drop-hint"
         onClick={() => input.current?.click()}
-        onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && input.current?.click()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            input.current?.click();
+          }
+        }}
         onDragOver={(e) => {
           e.preventDefault();
           setActive(true);
@@ -43,16 +51,23 @@ export function FileHasher({ onHashed, hint }: Props) {
           handle(e.dataTransfer.files[0]);
         }}
       >
-        <strong>{name ?? "Seret file ke sini atau klik untuk memilih"}</strong>
-        <span className="muted small">{hint ?? "File tidak di-upload. Sidik digitalnya dihitung di perangkatmu."}</span>
+        <svg className="drop-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square" aria-hidden>
+          <path d="M14 3H6v18h12V7z" />
+          <path d="M14 3v4h4" />
+          <path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5" />
+        </svg>
+        <strong>{name ?? "Pilih file atau seret ke sini"}</strong>
+        <span id="drop-hint" className="hint">
+          {hint ?? "File tidak di-upload. Sidik digitalnya dihitung di perangkatmu."}
+        </span>
         <input ref={input} type="file" hidden onChange={(e) => handle(e.target.files?.[0])} />
       </div>
-      {progress !== null && (
-        <div style={{ marginTop: 12 }}>
-          <div className="progress" aria-label="Menghitung hash">
-            <span style={{ width: `${Math.round(progress * 100)}%` }} />
+      {pct !== null && (
+        <div aria-live="polite">
+          <div className="progress" role="progressbar" aria-label="Menghitung sidik digital" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+            <span style={{ width: `${pct}%` }} />
           </div>
-          <span className="muted small">Menghitung sidik digital… {Math.round(progress * 100)}%</span>
+          <span className="hint">Menghitung sidik digital… {pct}%</span>
         </div>
       )}
     </div>
