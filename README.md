@@ -91,7 +91,7 @@ Ulangi langkah 2 dengan `npm run deploy:base` dan wallet mainnet yang berisi sed
 
 - Hash membuktikan file sudah ada pada waktu tertentu, bukan otomatis membuktikan siapa penciptanya.
 - Perubahan satu byte menghasilkan hash berbeda, jadi simpan file asli yang persis sama.
-- Layanan ini pelengkap, bukan pengganti, pencatatan ciptaan di DJKI.
+- Layanan ini pelengkap, bukan pengganti, pendaftaran hak cipta resmi di negara mana pun.
 
 ## Logo
 

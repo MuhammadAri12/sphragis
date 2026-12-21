@@ -43,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               Sphragis
             </span>
             <p>
-              Mencatat sidik digital karya ke blockchain publik. Pelengkap, bukan pengganti, pencatatan ciptaan di DJKI.
+              Mencatat sidik digital karya ke blockchain publik. Pelengkap, bukan pengganti, pendaftaran hak cipta resmi.
             </p>
           </div>
         </footer>

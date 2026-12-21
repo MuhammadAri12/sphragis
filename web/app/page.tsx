@@ -92,11 +92,11 @@ export default function Home() {
       <section className="honest" aria-labelledby="batasan">
         <div>
           <p className="eyebrow">Jujur soal batasannya</p>
-          <h2 id="batasan">Pelengkap, bukan pengganti DJKI.</h2>
+          <h2 id="batasan">Pelengkap, bukan pengganti pendaftaran resmi.</h2>
           <p>
-            Hak cipta di Indonesia lahir otomatis saat karya diwujudkan (UU No. 28 Tahun 2014). Sphragis memberimu bukti
-            waktu yang cepat, murah, dan bisa diperiksa siapa saja. Untuk perlindungan terkuat, tetap catatkan ciptaanmu di
-            DJKI.
+            Di sebagian besar negara, hak cipta lahir otomatis begitu karya diwujudkan. Sphragis memberimu bukti waktu yang
+            cepat, murah, dan bisa diperiksa siapa saja, dari negara mana pun. Kalau negaramu punya kantor pendaftaran hak
+            cipta, mendaftar di sana tetap memberi perlindungan terkuat.
           </p>
         </div>
         <Limitations />
