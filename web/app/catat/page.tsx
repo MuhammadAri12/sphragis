@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { Limitations } from "@/components/Limitations";
 import { currentUser } from "@/lib/supabase/server";
 import { AccountRegister } from "./AccountRegister";
+import { CatatTabs } from "./CatatTabs";
+import { WalletRegister } from "./WalletRegister";
 
 export const metadata: Metadata = { title: "Catat karya — Notaris Karya" };
 
@@ -31,9 +33,14 @@ export default function CatatPage() {
           Pilih file desain, tulisan, atau kode. Sidik digitalnya dicatat ke blockchain beserta waktunya. Biaya jaringan
           kami tanggung.
         </p>
-        <Suspense fallback={<p className="muted">Memuat…</p>}>
-          <Panel />
-        </Suspense>
+        <CatatTabs
+          account={
+            <Suspense fallback={<p className="muted">Memuat…</p>}>
+              <Panel />
+            </Suspense>
+          }
+          wallet={<WalletRegister />}
+        />
       </section>
       <section>
         <Limitations />

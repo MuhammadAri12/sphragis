@@ -8,6 +8,7 @@ import { KARYA_REGISTRY } from "@/lib/contract.generated";
 import { formatWaktu, shortHash } from "@/lib/format";
 import type { Hex32 } from "@/lib/hash";
 import type { WorkStatus } from "@/lib/works";
+import { downloadPdf } from "@/lib/download";
 
 export type WorkView = {
   id: string;
@@ -27,15 +28,6 @@ const LABEL: Record<WorkStatus, string> = {
   duplicate: "Sudah dicatat pihak lain",
   failed: "Gagal",
 };
-
-export function downloadPdf(bytes: Uint8Array, name: string) {
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 export function WorksTable({ works, ownerName }: { works: WorkView[]; ownerName: string }) {
   const [busy, setBusy] = useState<string | null>(null);
