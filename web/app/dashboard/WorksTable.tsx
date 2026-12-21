@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { buildCertificate } from "@/lib/certificate";
+import { useState, useSyncExternalStore } from "react";
+import { buildCertificate, certificateOwnerName } from "@/lib/certificate";
 import { chain, explorerTxUrl } from "@/lib/chain";
 import { KARYA_REGISTRY } from "@/lib/contract.generated";
-import { formatWaktu, shortHash } from "@/lib/format";
+import { formatWaktu, sentLabel, shortHash } from "@/lib/format";
 import type { Hex32 } from "@/lib/hash";
 import type { WorkStatus } from "@/lib/works";
 import { downloadPdf } from "@/lib/download";
@@ -29,7 +29,20 @@ const LABEL: Record<WorkStatus, string> = {
   failed: "Gagal",
 };
 
-export function WorksTable({ works, ownerName }: { works: WorkView[]; ownerName: string }) {
+const NAME_KEY = "notaris-karya:nama-sertifikat";
+const nameListeners = new Set<() => void>();
+const nameStore = {
+  subscribe: (fn: () => void) => (nameListeners.add(fn), () => nameListeners.delete(fn)),
+  get: () => localStorage.getItem(NAME_KEY) ?? "",
+  set: (v: string) => {
+    localStorage.setItem(NAME_KEY, v);
+    nameListeners.forEach((fn) => fn());
+  },
+};
+
+export function WorksTable({ works, email }: { works: WorkView[]; email: string | null }) {
+  const displayName = useSyncExternalStore(nameStore.subscribe, nameStore.get, () => "");
+  const ownerName = certificateOwnerName(displayName, email);
   const [busy, setBusy] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
@@ -64,6 +77,12 @@ export function WorksTable({ works, ownerName }: { works: WorkView[]; ownerName:
   }
 
   return (
+    <div className="stack">
+      <div style={{ maxWidth: 420 }}>
+        <label htmlFor="certname">Nama di sertifikat</label>
+        <input id="certname" type="text" maxLength={120} value={displayName} onChange={(e) => nameStore.set(e.target.value)} placeholder={ownerName} />
+        <span className="muted small">Kosongkan untuk memakai email yang disamarkan. Disimpan di browser ini saja.</span>
+      </div>
     <table className="works">
       <thead>
         <tr>
@@ -81,7 +100,7 @@ export function WorksTable({ works, ownerName }: { works: WorkView[]; ownerName:
               <td>
                 {w.title ?? <span className="muted">Tanpa judul</span>}
                 <div className="muted small">
-                  {w.block_time ? formatWaktu(new Date(w.block_time).getTime() / 1000).wib : "Dikirim " + new Date(w.created_at).toLocaleString("id-ID")}
+                  {w.block_time ? formatWaktu(new Date(w.block_time).getTime() / 1000).wib : sentLabel(w.created_at)}
                 </div>
               </td>
               <td className="hide-sm">
@@ -124,5 +143,6 @@ export function WorksTable({ works, ownerName }: { works: WorkView[]; ownerName:
         })}
       </tbody>
     </table>
+    </div>
   );
 }

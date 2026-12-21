@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PDFDocument } from "pdf-lib";
-import { buildCertificate, type CertificateInput } from "@/lib/certificate";
+import { buildCertificate, certificateOwnerName, type CertificateInput } from "@/lib/certificate";
 
 const base: CertificateInput = {
   ownerName: "Ari",
@@ -42,5 +42,20 @@ describe("buildCertificate", () => {
   it("txHash null (baris dipulihkan) tetap menghasilkan PDF", async () => {
     const doc = await PDFDocument.load(await buildCertificate({ ...base, txHash: null, blockNumber: null }));
     expect(doc.getSubject()).not.toContain("undefined");
+  });
+});
+
+describe("certificateOwnerName", () => {
+  it("memakai nama tampilan bila diisi", () => {
+    expect(certificateOwnerName("  Ari Qadri  ", "ari@contoh.id")).toBe("Ari Qadri");
+  });
+
+  it("tanpa nama tampilan, email disamarkan (sertifikat dibagikan ke pihak lain)", () => {
+    expect(certificateOwnerName("", "arialqadri@contoh.id")).toBe("ar********@contoh.id");
+    expect(certificateOwnerName(null, "a@b.id")).toBe("a*@b.id");
+  });
+
+  it("tanpa nama dan email → label umum", () => {
+    expect(certificateOwnerName(null, null)).toBe("Pengguna Notaris Karya");
   });
 });

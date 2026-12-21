@@ -12,7 +12,7 @@ function supabaseRelayerDb(): RelayerDb {
     async claimBatch(max) {
       const { data, error } = await db.rpc("claim_batch", { max });
       if (error) throw new Error(`claim_batch: ${error.message}`);
-      return (data ?? []).map((r: WorkRow) => ({ id: r.id, user_id: r.user_id, hash: r.hash }));
+      return (data ?? []).map((r: WorkRow) => ({ id: r.id, user_id: r.user_id, hash: r.hash, created_at: r.created_at }));
     },
     async update(id, patch) {
       const { error } = await db.from("works").update(patch).eq("id", id);

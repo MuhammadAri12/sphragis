@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatWaktu } from "@/lib/format";
+import { formatWaktu, sentLabel } from "@/lib/format";
 
 describe("formatWaktu", () => {
   it("menampilkan waktu WIB dan UTC dari detik Unix", () => {
@@ -15,5 +15,11 @@ describe("formatWaktu", () => {
       wib: "1 Jan 2026 01.30.05 WIB",
       utc: "31 Des 2025 18.30.05 UTC",
     });
+  });
+});
+
+describe("sentLabel", () => {
+  it("selalu memakai WIB, tidak bergantung zona waktu server/browser", () => {
+    expect(sentLabel("2025-12-31T18:30:05.000Z")).toBe("Dikirim 1 Jan 2026 01.30.05 WIB");
   });
 });

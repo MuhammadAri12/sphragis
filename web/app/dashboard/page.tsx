@@ -22,7 +22,7 @@ async function Works() {
     .select("id,title,hash,status,tx_hash,block_number,block_time,created_at")
     .order("created_at", { ascending: false });
   if (error) return <div className="result err small">Gagal memuat karya: {error.message}</div>;
-  return <WorksTable works={(data ?? []) as WorkView[]} ownerName={user.email ?? "Pengguna Notaris Karya"} />;
+  return <WorksTable works={(data ?? []) as WorkView[]} email={user.email} />;
 }
 
 export default function DashboardPage() {

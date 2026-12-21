@@ -10,6 +10,8 @@ function deps(over: Partial<PostWorkDeps> = {}): PostWorkDeps {
     getUserId: async () => "user-1",
     lookupHash: async () => null,
     insertWork: vi.fn(async () => ({ id: "w1" })),
+    countRecent: async () => 0,
+    requeueWork: vi.fn(async () => {}),
     salt: SALT,
     ...over,
   };
@@ -67,7 +69,7 @@ describe("POST /api/works", () => {
   });
 
   it("pengguna sudah mengantrekan hash yang sama → 409 ALREADY_QUEUED", async () => {
-    const d = deps({ insertWork: vi.fn(async () => ({ duplicateOf: "w0" })) });
+    const d = deps({ insertWork: vi.fn(async () => ({ duplicateOf: "w0", status: "anchored" as const })) });
     const res = await handlePostWork(req({ hash: HASH }), d);
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ code: "ALREADY_QUEUED", id: "w0" });
@@ -78,5 +80,26 @@ describe("POST /api/works", () => {
     const res = await handlePostWork(req({ hash: HASH }), d);
     expect(res.status).toBe(503);
     expect(d.insertWork).not.toHaveBeenCalled();
+  });
+
+  it("baris lama berstatus failed → dimasukkan ulang ke antrean, 201", async () => {
+    const d = deps({ insertWork: vi.fn(async () => ({ duplicateOf: "w0", status: "failed" as const })) });
+    const res = await handlePostWork(req({ hash: HASH }), d);
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ id: "w0", status: "pending" });
+    expect(d.requeueWork).toHaveBeenCalledWith("w0");
+  });
+
+  it("melewati kuota 50 karya per 24 jam → 429, tidak disimpan", async () => {
+    const d = deps({ countRecent: async () => 50 });
+    const res = await handlePostWork(req({ hash: HASH }), d);
+    expect(res.status).toBe(429);
+    expect((await res.json()).error).toBe("Batas 50 karya per 24 jam tercapai. Coba lagi besok.");
+    expect(d.insertWork).not.toHaveBeenCalled();
+  });
+
+  it("hash nol ditolak → 400", async () => {
+    const res = await handlePostWork(req({ hash: "0x" + "0".repeat(64) }), deps());
+    expect(res.status).toBe(400);
   });
 });

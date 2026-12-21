@@ -5,7 +5,7 @@ import type { Hex32 } from "./hash";
 import { ownerRefFor } from "./ownerRef";
 import type { WorkStatus } from "./works";
 
-export type WorkRow = { id: string; user_id: string; hash: Hex32 };
+export type WorkRow = { id: string; user_id: string; hash: Hex32; created_at: string };
 export type WorkPatch = Partial<{
   status: WorkStatus;
   tx_hash: string | null;
@@ -56,7 +56,10 @@ const toIso = (unix: number) => new Date(unix * 1000).toISOString();
 export async function anchorBatch(deps: Deps): Promise<AnchorResult> {
   const { db, walletClient, publicClient } = deps;
   const address = deps.address ?? KARYA_REGISTRY.address;
-  const rows = await db.claimBatch(deps.maxBatch ?? MAX_BATCH);
+  // Urutkan sendiri: hasil UPDATE … RETURNING tidak berurutan, padahal posisi di batch menentukan siapa pemilik pertama.
+  const rows = (await db.claimBatch(deps.maxBatch ?? MAX_BATCH)).sort(
+    (a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id)
+  );
   const result: AnchorResult = { submitted: 0, anchored: 0, duplicate: 0 };
   if (rows.length === 0) return result;
 
@@ -104,8 +107,9 @@ export async function anchorBatch(deps: Deps): Promise<AnchorResult> {
       chain: walletClient.chain,
     });
   } catch (e) {
-    const message = (e as Error).message.slice(0, 500);
-    await Promise.all(toSend.map((r) => db.update(r.id, { status: "pending", error: message })));
+    const code = classifyError(e);
+    console.error("[anchor] pengiriman gagal:", e);
+    await Promise.all(toSend.map((r) => db.update(r.id, { status: "pending", error: code })));
     throw e;
   }
   result.submitted = toSend.length;
@@ -114,7 +118,7 @@ export async function anchorBatch(deps: Deps): Promise<AnchorResult> {
   // 3) Tunggu receipt. Bila gagal di sini, baris tetap "submitting" dan dipulihkan setelah 15 menit.
   const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash });
   if (receipt.status !== "success") {
-    await Promise.all(toSend.map((r) => db.update(r.id, { status: "pending", error: `Transaksi ${txHash} gagal` })));
+    await Promise.all(toSend.map((r) => db.update(r.id, { status: "pending", error: "REVERTED" })));
     throw new Error(`Transaksi ${txHash} gagal (reverted)`);
   }
 
@@ -128,6 +132,18 @@ export async function anchorBatch(deps: Deps): Promise<AnchorResult> {
     await settle(toSend[i], rec, { hash: txHash, block: Number(receipt.blockNumber) });
   }
   return result;
+}
+
+/**
+ * Kode error yang aman disimpan di DB (pengguna bisa membaca kolom error barisnya sendiri).
+ * Pesan mentah viem bisa memuat URL RPC beserta API key, jadi hanya dicatat di log server.
+ */
+export function classifyError(e: unknown): "INSUFFICIENT_FUNDS" | "NONCE_CONFLICT" | "RPC_ERROR" | "UNKNOWN" {
+  const text = String((e as Error)?.message ?? e);
+  if (/insufficient funds/i.test(text)) return "INSUFFICIENT_FUNDS";
+  if (/nonce/i.test(text)) return "NONCE_CONFLICT";
+  if (/HTTP request failed|RPC Request failed|fetch failed|timed? ?out|status: \d{3}/i.test(text)) return "RPC_ERROR";
+  return "UNKNOWN";
 }
 
 /** Cari transaksi Registered untuk sebuah hash (untuk baris yang dipulihkan). Best effort. */
@@ -161,6 +177,7 @@ export async function handleCronRequest(req: Request, secret: string, run: () =>
     return Response.json(await run());
   } catch (e) {
     console.error("[anchor] gagal:", e);
-    return Response.json({ error: (e as Error).message.slice(0, 500) }, { status: 500 });
+    // Respons ini hanya terlihat oleh pemegang CRON_SECRET (log Vercel Cron), jadi pesan lengkap aman di sini.
+    return Response.json({ error: (e as Error).message.slice(0, 500), code: classifyError(e) }, { status: 500 });
   }
 }

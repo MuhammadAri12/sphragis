@@ -24,5 +24,6 @@ export function normalizeHash(input: string): Hex32 {
   let s = input.replace(/\s+/g, "").toLowerCase();
   if (s.startsWith("0x")) s = s.slice(2);
   if (!/^[0-9a-f]{64}$/.test(s)) throw new Error("Hash harus 64 karakter heksadesimal");
+  if (/^0{64}$/.test(s)) throw new Error("Hash nol tidak valid");
   return `0x${s}`;
 }

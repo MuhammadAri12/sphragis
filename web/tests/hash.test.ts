@@ -43,4 +43,8 @@ describe("normalizeHash", () => {
     expect(() => normalizeHash(ABC.slice(0, 65))).toThrow("Hash harus 64 karakter heksadesimal");
     expect(() => normalizeHash(ABC.slice(0, -1) + "g")).toThrow("Hash harus 64 karakter heksadesimal");
   });
+
+  it("menolak hash nol (tidak bisa dicatat di kontrak)", () => {
+    expect(() => normalizeHash("0".repeat(64))).toThrow("Hash nol tidak valid");
+  });
 });

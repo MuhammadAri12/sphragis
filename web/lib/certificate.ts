@@ -39,6 +39,21 @@ function wrap(text: string, font: PDFFont, size: number, maxWidth: number): stri
   return lines;
 }
 
+/**
+ * Nama pemilik yang dicetak di sertifikat. Sertifikat dibuat untuk dibagikan ke pihak lain,
+ * jadi email tidak pernah dicetak utuh: pakai nama tampilan, atau email yang disamarkan.
+ */
+export function certificateOwnerName(displayName: string | null | undefined, email: string | null | undefined): string {
+  const name = displayName?.trim();
+  if (name) return name.slice(0, 120);
+  if (email && email.includes("@")) {
+    const [local, domain] = email.split("@");
+    const visible = Math.min(2, Math.max(1, local.length - 1));
+    return `${local.slice(0, visible)}${"*".repeat(Math.max(1, local.length - visible))}@${domain}`;
+  }
+  return "Pengguna Notaris Karya";
+}
+
 /** Sertifikat bukti waktu (PDF A4, satu halaman). */
 export async function buildCertificate(input: CertificateInput): Promise<Uint8Array> {
   const doc = await PDFDocument.create();

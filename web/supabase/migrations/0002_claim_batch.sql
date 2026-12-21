@@ -13,6 +13,7 @@ begin
    where status = 'submitting'
      and claimed_at < now() - interval '15 minutes';
 
+  -- Hasil diurutkan created_at: posisi di batch menentukan siapa pencatat pertama bila dua akun mengirim hash yang sama.
   return query
   with picked as (
     select id
@@ -21,13 +22,15 @@ begin
      order by created_at
      limit greatest(max, 0)
      for update skip locked
+  ), upd as (
+    update public.works w
+       set status = 'submitting',
+           claimed_at = now()
+      from picked
+     where w.id = picked.id
+    returning w.*
   )
-  update public.works w
-     set status = 'submitting',
-         claimed_at = now()
-    from picked
-   where w.id = picked.id
-  returning w.*;
+  select * from upd order by upd.created_at, upd.id;
 end;
 $$;
 

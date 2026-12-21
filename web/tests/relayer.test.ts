@@ -12,11 +12,13 @@ const STALE_MS = 15 * 60 * 1000;
 type Stored = WorkRow & { status: string; claimed_at: number | null; created: number } & WorkPatch;
 
 /** DB tiruan yang meniru fungsi SQL claim_batch (klaim atomik + pemulihan submitting > 15 menit). */
-function fakeDb(hashes: string[], userId = "user-1") {
+function fakeDb(hashes: (string | { hash: string; user: string })[], userId = "user-1") {
   const store = new Map<string, Stored>();
-  hashes.forEach((h, i) =>
-    store.set(`w${i}`, { id: `w${i}`, user_id: userId, hash: h as `0x${string}`, status: "pending", claimed_at: null, created: i })
-  );
+  hashes.forEach((h, i) => {
+    const { hash, user } = typeof h === "string" ? { hash: h, user: userId } : h;
+    const created_at = new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString();
+    store.set(`w${i}`, { id: `w${i}`, user_id: user, hash: hash as `0x${string}`, created_at, status: "pending", claimed_at: null, created: i });
+  });
   const db: RelayerDb & { store: typeof store } = {
     store,
     async claimBatch(max) {
@@ -24,7 +26,8 @@ function fakeDb(hashes: string[], userId = "user-1") {
       for (const r of store.values()) if (r.status === "submitting" && r.claimed_at! < now - STALE_MS) r.status = "pending";
       const picked = [...store.values()].filter((r) => r.status === "pending").sort((a, b) => a.created - b.created).slice(0, max);
       picked.forEach((r) => Object.assign(r, { status: "submitting", claimed_at: now }));
-      return picked.map(({ id, user_id, hash }) => ({ id, user_id, hash }));
+      // Seperti UPDATE … RETURNING di Postgres: urutan hasil tidak dijamin. Sengaja dibalik.
+      return picked.reverse().map(({ id, user_id, hash, created_at }) => ({ id, user_id, hash, created_at }));
     },
     async update(id, patch) {
       Object.assign(store.get(id)!, patch);
@@ -72,6 +75,32 @@ describe("anchorBatch", () => {
     expect(db.store.get("w0")).toMatchObject({ status: "duplicate", registrant: OTHER.address });
     expect(db.store.get("w1")!.status).toBe("anchored");
     expect((await lookupHash(taken, publicTestClient, address))!.registrant).toBe(OTHER.address);
+  });
+
+  it("dua akun mengantrekan hash yang sama di satu batch → yang lebih dulu antre menjadi pemilik", async () => {
+    const h = testHash("t8-rebutan");
+    const db = fakeDb([{ hash: h, user: "user-a" }, { hash: h, user: "user-b" }]);
+    const out = await run(db);
+    expect(out).toMatchObject({ anchored: 1, duplicate: 1 });
+    expect(db.store.get("w0")!.status).toBe("anchored");
+    expect(db.store.get("w1")).toMatchObject({ status: "duplicate", registrant: RELAYER.address });
+    expect(db.store.get("w1")!.block_time).toBeTruthy();
+    expect((await lookupHash(h, publicTestClient, address))!.ownerRef).toBe(ownerRefFor("user-a", SALT));
+  });
+
+  it("error RPC yang memuat URL berisi API key tidak disimpan mentah ke DB", async () => {
+    const db = fakeDb([testHash("t9-a")]);
+    const leaky = {
+      ...walletFor(RELAYER),
+      writeContract: async () => {
+        throw new Error("HTTP request failed.\n\nStatus: 429\nURL: https://base.example.com/v2/RAHASIA123\nRequest body: {...}");
+      },
+    } as unknown as WalletClient;
+    await expect(run(db, { walletClient: leaky })).rejects.toThrow();
+    const r = db.store.get("w0")!;
+    expect(r.status).toBe("pending");
+    expect(r.error).toBe("RPC_ERROR");
+    expect(r.error).not.toContain("RAHASIA123");
   });
 
   it("dua anchorBatch paralel tidak mengirim hash yang sama dua kali", async () => {
@@ -133,7 +162,7 @@ describe("anchorBatch", () => {
     await expect(run(db, { walletClient: broke })).rejects.toThrow("insufficient funds");
     for (const r of db.store.values()) {
       expect(r.status).toBe("pending");
-      expect(r.error).toContain("insufficient funds");
+      expect(r.error).toBe("INSUFFICIENT_FUNDS");
     }
   });
 

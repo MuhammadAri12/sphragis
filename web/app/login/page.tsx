@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 import { supabaseConfigured } from "@/lib/supabase/config";
 import { LoginForm } from "./LoginForm";
 import { NotConfigured } from "@/components/NotConfigured";
+import { safeNextPath } from "@/lib/redirect";
 
 export const metadata: Metadata = { title: "Masuk — Notaris Karya" };
 
 async function Form({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
   const sp = await searchParams;
-  const next = typeof sp.next === "string" && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : "/catat";
+  const next = safeNextPath(typeof sp.next === "string" ? sp.next : null);
   return <LoginForm next={next} failed={sp.gagal === "1"} />;
 }
 

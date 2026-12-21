@@ -19,3 +19,6 @@ export function formatWaktu(unixSeconds: number): { wib: string; utc: string } {
 }
 
 export const shortHash = (h: string) => `${h.slice(0, 10)}…${h.slice(-8)}`;
+
+/** Label waktu kirim di dashboard. Selalu WIB agar render server dan browser sama (tanpa hydration mismatch). */
+export const sentLabel = (iso: string) => `Dikirim ${formatWaktu(new Date(iso).getTime() / 1000).wib}`;
