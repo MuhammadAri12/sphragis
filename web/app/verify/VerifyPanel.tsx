@@ -5,6 +5,7 @@ import { FileHasher } from "@/components/FileHasher";
 import { RecordFacts } from "@/components/RecordFacts";
 import { lookupHash, type ChainRecord } from "@/lib/chain";
 import { normalizeHash, type Hex32 } from "@/lib/hash";
+import { T, useT } from "@/lib/i18n";
 
 type State =
   | { kind: "idle" }
@@ -34,6 +35,7 @@ function parseInitial(initialHash?: string): { state: State; hash: Hex32 | null 
 }
 
 export function VerifyPanel({ initialHash }: { initialHash?: string }) {
+  const t = useT();
   const [initial] = useState(() => parseInitial(initialHash));
   const [state, setState] = useState<State>(initial.state);
   const [pasted, setPasted] = useState(initialHash ?? "");
@@ -62,38 +64,37 @@ export function VerifyPanel({ initialHash }: { initialHash?: string }) {
 
   return (
     <div className="stack">
-      <FileHasher onHashed={(h) => check(h)} hint="Your file is not uploaded. We only compare its fingerprint." />
+      <FileHasher onHashed={(h) => check(h)} hint={t("Your file is not uploaded. We only compare its fingerprint.")} />
       <div>
-        <label htmlFor="hash">Or paste a SHA-256 hash</label>
+        <label htmlFor="hash"><T>{"Or paste a SHA-256 hash"}</T></label>
         <div className="input-row">
           <input id="hash" type="text" className="mono" value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="0x…" autoComplete="off" spellCheck={false} />
           <button className="btn" onClick={checkPasted} disabled={!pasted.trim()}>
-            Check
+            <T>{"Check"}</T>
           </button>
         </div>
       </div>
 
       <div aria-live="polite">
-        {state.kind === "checking" && <p className="status-line">Checking the blockchain directly…</p>}
+        {state.kind === "checking" && <p className="status-line"><T>{"Checking the blockchain directly…"}</T></p>}
         {state.kind === "found" && (
           <div className="result ok">
-            <h3>Recorded</h3>
-            <p>This file has been recorded on the blockchain since the time below.</p>
+            <h3><T>{"Recorded"}</T></h3>
+            <p><T>{"This file has been recorded on the blockchain since the time below."}</T></p>
             <RecordFacts record={state.record} />
           </div>
         )}
         {state.kind === "missing" && (
           <div className="result warn">
-            <h3>Not recorded yet</h3>
+            <h3><T>{"Not recorded yet"}</T></h3>
             <p>
-              There is no record for hash <span className="mono">{state.hash}</span>. Make sure the file is exactly the same
-              (even the smallest change produces a different hash).
+              <T>{"There is no record for hash"}</T>{" "}<span className="mono">{state.hash}</span><T>{". Make sure the file is exactly the same (even the smallest change produces a different hash)."}</T>
             </p>
           </div>
         )}
         {state.kind === "error" && (
           <div className="result err">
-            <p>{state.message}</p>
+            <p>{t(state.message)}</p>
           </div>
         )}
       </div>

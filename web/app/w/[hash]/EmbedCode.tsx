@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/lib/i18n";
 
 /** Kode badge yang bisa disalin untuk dipasang di portofolio, blog, atau README. */
 export function EmbedCode({ hash, origin }: { hash: string; origin: string }) {
+  const t = useT();
   const [copied, setCopied] = useState<string | null>(null);
   const page = `${origin}/w/${hash}`;
   const img = `${origin}/badge/${hash}`;
@@ -26,7 +28,7 @@ export function EmbedCode({ hash, origin }: { hash: string; origin: string }) {
               setCopied(c.id);
             }}
           >
-            {copied === c.id ? "Copied" : "Copy"}
+            {copied === c.id ? t("Copied") : t("Copy")}
           </button>
         </div>
       ))}

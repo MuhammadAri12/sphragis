@@ -79,7 +79,7 @@ export const ACCOUNT_QUOTA = 2;
 const json = (body: unknown, status: number) => Response.json(body, { status });
 
 const quotaFull = (quota = ACCOUNT_QUOTA) =>
-  json({ error: `Your account can record up to ${quota} works, and you have used them all.`, code: "QUOTA_FULL" }, 429);
+  json({ error: `Your account can record up to ${quota} works, and you have used them all.`, code: "QUOTA_FULL", quota }, 429);
 
 /** Logika POST /api/works, terpisah dari Supabase agar bisa dites. */
 export async function handlePostWork(req: Request, deps: PostWorkDeps): Promise<Response> {

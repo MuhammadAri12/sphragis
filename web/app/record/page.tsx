@@ -6,6 +6,7 @@ import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { AccountRegister } from "./AccountRegister";
 import { CatatTabs } from "./CatatTabs";
 import { WalletRegister } from "./WalletRegister";
+import { T } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "Record a work — Sphragis" };
 
@@ -14,10 +15,10 @@ async function Panel() {
   if (!user) {
     return (
       <div className="sheet stack">
-        <p className="sheet-title">Sign in first</p>
-        <p style={{ margin: 0 }}>Sign in with your email to record a work. No wallet or crypto needed. Each account can record up to 2 works.</p>
+        <p className="sheet-title"><T>{"Sign in first"}</T></p>
+        <p style={{ margin: 0 }}><T>{"Sign in with your email to record a work. No wallet or crypto needed. Each account can record up to 2 works."}</T></p>
         <Link href="/login?next=/record" className="btn">
-          Sign in with email
+          <T>{"Sign in with email"}</T>
         </Link>
       </div>
     );
@@ -36,14 +37,14 @@ export default function CatatPage() {
   return (
     <div className="container">
       <header className="page-head">
-        <h1>Record a work</h1>
-        <p className="lead">Choose a design, text, or code file. Its fingerprint is recorded on a blockchain together with the time.</p>
+        <h1><T>{"Record a work"}</T></h1>
+        <p className="lead"><T>{"Choose a design, text, or code file. Its fingerprint is recorded on a blockchain together with the time."}</T></p>
       </header>
       <div className="split">
         <section aria-label="Recording form">
           <CatatTabs
             account={
-              <Suspense fallback={<p className="status-line">Loading…</p>}>
+              <Suspense fallback={<p className="status-line"><T>{"Loading…"}</T></p>}>
                 <Panel />
               </Suspense>
             }

@@ -2361,3 +2361,10 @@ body {
 .or-line::before, .or-line::after { content: ""; flex: 1; border-top: 1px solid var(--line, #d6ccb9); }
 .similar-list { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
 .buy-quota { display: inline-flex; flex-direction: column; gap: 4px; }
+
+/* ---------- language switch ---------- */
+.lang-switch { display: inline-flex; border: 1.5px solid var(--line); margin-left: 8px; align-self: center; }
+.lang-switch button { font: 600 12px/1 var(--font-mono, monospace); letter-spacing: .06em; padding: 7px 9px; background: none; border: 0; color: var(--ink-3); cursor: pointer; min-height: 32px; }
+.lang-switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper, #f4f0e6); }
+.lang-switch button:focus-visible { outline: 2px solid var(--seal, #b3261e); outline-offset: 2px; }
+@media (max-width: 760px) { .lang-switch { margin: 12px 0 0; align-self: flex-start; } }

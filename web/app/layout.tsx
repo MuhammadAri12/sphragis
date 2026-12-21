@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Fraunces, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { SiteNav } from "@/components/SiteNav";
 import { SphragisMark } from "@/components/SphragisMark";
+import { T } from "@/lib/i18n";
 import "./globals.css";
 
 const serif = Fraunces({ variable: "--font-serif", subsets: ["latin"] });
@@ -43,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               Sphragis
             </span>
             <p>
-              Records fingerprints of creative work on a public blockchain. A complement to official copyright registration, not a replacement.
+              <T>{"Records fingerprints of creative work on a public blockchain. A complement to official copyright registration, not a replacement."}</T>
             </p>
           </div>
         </footer>

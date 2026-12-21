@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { T } from "@/lib/i18n";
 
 /**
  * Menggambar halaman pertama sertifikat PDF menjadi gambar, supaya pratinjaunya
@@ -38,11 +39,11 @@ export function CertificateImage({ bytes, alt }: { bytes: Uint8Array; alt: strin
     };
   }, [bytes]);
 
-  if (failed) return <p className="hint">The preview could not be shown. Download the certificate to view it.</p>;
+  if (failed) return <p className="hint"><T>{"The preview could not be shown. Download the certificate to view it."}</T></p>;
   if (!src)
     return (
       <div className="preview-cert preview-cert-loading" role="status">
-        Drawing the certificate…
+        <T>{"Drawing the certificate…"}</T>
       </div>
     );
   // eslint-disable-next-line @next/next/no-img-element -- data URL buatan sendiri, bukan gambar yang perlu dioptimasi

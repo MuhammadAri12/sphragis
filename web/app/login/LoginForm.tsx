@@ -3,12 +3,14 @@
 import { useState, useSyncExternalStore } from "react";
 import { safeNextPath } from "@/lib/redirect";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { T, useT } from "@/lib/i18n";
 
 const noSubscribe = () => () => {};
 // Tombol Google baru tampil setelah provider Google diaktifkan di Supabase (lihat docs/SETUP-PHASE3.md).
 const GOOGLE = process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "1";
 
 export function LoginForm() {
+  const t = useT();
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
@@ -45,9 +47,9 @@ export function LoginForm() {
   if (state === "sent") {
     return (
       <div className="result ok">
-        <h3>Check your email</h3>
+        <h3><T>{"Check your email"}</T></h3>
         <p>
-          We sent a sign-in link to <strong>{email}</strong>. Open that link on this device.
+          <T>{"We sent a sign-in link to"}</T>{" "}<strong>{email}</strong><T>{". Open that link on this device."}</T>
         </p>
       </div>
     );
@@ -64,21 +66,21 @@ export function LoginForm() {
               <path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z" />
               <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z" />
             </svg>
-            Continue with Google
+            {t("Continue with Google")}
           </button>
-          <p className="or-line"><span>or use your email</span></p>
+          <p className="or-line"><span><T>{"or use your email"}</T></span></p>
         </>
       )}
       <div>
-        <label htmlFor="email">Email</label>
+        <label htmlFor="email"><T>{"Email"}</T></label>
         <input id="email" type="email" inputMode="email" required autoComplete="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
       <button className="btn btn-seal btn-block" disabled={state === "sending"}>
-        {state === "sending" ? "Sending…" : "Send sign-in link"}
+        {state === "sending" ? t("Sending…") : t("Send sign-in link")}
       </button>
       {(state === "error" || (state === "idle" && linkFailed)) && (
         <div className="result err" role="alert">
-          <p>Sign-in failed. Send the link again.</p>
+          <p><T>{"Sign-in failed. Send the link again."}</T></p>
         </div>
       )}
     </form>

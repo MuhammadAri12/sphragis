@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { setLang, useLang, useT } from "@/lib/i18n";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -14,6 +15,11 @@ const LINKS = [
 
 export function SiteNav() {
   const path = usePathname();
+  const t = useT();
+  const lang = useLang();
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
   const [openOn, setOpenOn] = useState<string | null>(null);
   // Menu hanya terbuka di halaman tempat ia dibuka; pindah halaman otomatis menutupnya.
   const open = openOn === path;
@@ -32,12 +38,12 @@ export function SiteNav() {
         className="nav-toggle"
         aria-expanded={open}
         aria-controls="site-nav"
-        aria-label={open ? "Close menu" : "Open menu"}
+        aria-label={open ? t("Close menu") : t("Open menu")}
         onClick={() => setOpenOn(open ? null : path)}
       >
         <span className="nav-toggle-bars" aria-hidden />
       </button>
-      <nav id="site-nav" className="nav" data-open={open} aria-label="Main">
+      <nav id="site-nav" className="nav" data-open={open} aria-label={t("Main")}>
         {LINKS.map((l) => (
           <Link
             key={l.href}
@@ -45,9 +51,16 @@ export function SiteNav() {
             aria-current={(l.href === "/" ? path === "/" : path.startsWith(l.href)) ? "page" : undefined}
             onClick={() => setOpenOn(null)}
           >
-            {l.label}
+            {t(l.label)}
           </Link>
         ))}
+        <div className="lang-switch" role="group" aria-label={t("Language")}>
+          {(["en", "id"] as const).map((l) => (
+            <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)} lang={l}>
+              {l.toUpperCase()}
+            </button>
+          ))}
+        </div>
       </nav>
     </>
   );

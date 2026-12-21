@@ -7,6 +7,7 @@ import { lookupHash, type ChainRecord } from "@/lib/chain";
 import { formatWaktu } from "@/lib/format";
 import { normalizeHash, type Hex32 } from "@/lib/hash";
 import { EmbedCode } from "./EmbedCode";
+import { T } from "@/lib/i18n";
 
 // Halaman per hash selalu dibaca saat diminta, tidak di-prerender.
 export const instant = false;
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 /** Halaman publik satu karya. Hanya data dari blockchain: tanpa judul, email, atau isi file. */
 export default function WorkPage(props: PageProps<"/w/[hash]">) {
   return (
-    <Suspense fallback={<div className="container"><p className="status-line">Reading the blockchain…</p></div>}>
+    <Suspense fallback={<div className="container"><p className="status-line"><T>{"Reading the blockchain…"}</T></p></div>}>
       <Record params={props.params} />
     </Suspense>
   );
@@ -44,16 +45,16 @@ async function Record({ params }: Pick<PageProps<"/w/[hash]">, "params">) {
   return (
     <div className="container">
       <header className="page-head">
-        <span className="eyebrow">Public record</span>
-        <h1>{record ? "This work is recorded." : "No record found."}</h1>
+        <span className="eyebrow"><T>{"Public record"}</T></span>
+        <h1><T>{record ? "This work is recorded." : "No record found."}</T></h1>
         <p className="lead">
           {record
-            ? `A file with this fingerprint was recorded on a public blockchain on ${formatWaktu(record.timestamp).utc}.`
+            ? <T vars={{ when: formatWaktu(record.timestamp).utc }}>{"A file with this fingerprint was recorded on a public blockchain on {when}."}</T>
             : !hash
-              ? "This link does not contain a valid fingerprint."
+              ? <T>{"This link does not contain a valid fingerprint."}</T>
               : failed
-                ? "The blockchain cannot be reached right now. Try again in a moment."
-                : "No file with this fingerprint has been recorded on Sphragis."}
+                ? <T>{"The blockchain cannot be reached right now. Try again in a moment."}</T>
+                : <T>{"No file with this fingerprint has been recorded on Sphragis."}</T>}
         </p>
       </header>
 
@@ -63,12 +64,12 @@ async function Record({ params }: Pick<PageProps<"/w/[hash]">, "params">) {
             <RecordFacts record={record} />
             <p className="hint">
               To check a copy of the file yourself, open it on the{" "}
-              <Link href={`/verify?hash=${hash}`}>Verify page</Link>. The file never leaves your device.
+              <Link href={`/verify?hash=${hash}`}><T>{"Verify page"}</T></Link><T>{". The file never leaves your device."}</T>
             </p>
           </section>
           <aside className="stack">
             <div className="sheet stack">
-              <h2 className="sheet-title">Show it on your portfolio</h2>
+              <h2 className="sheet-title"><T>{"Show it on your portfolio"}</T></h2>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/badge/${hash}`} alt="Recorded on Sphragis badge" height={36} className="badge-preview" />
               <EmbedCode hash={hash} origin={origin} />
@@ -79,7 +80,7 @@ async function Record({ params }: Pick<PageProps<"/w/[hash]">, "params">) {
       {!record && (
         <p>
           <Link className="btn btn-seal" href="/record">
-            Record a work
+            <T>{"Record a work"}</T>
           </Link>
         </p>
       )}

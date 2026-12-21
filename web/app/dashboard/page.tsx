@@ -10,6 +10,7 @@ import { NotConfigured } from "@/components/NotConfigured";
 import { supabaseConfigured } from "@/lib/supabase/config";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { WorksTable, type WorkView } from "./WorksTable";
+import { T } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "My works — Sphragis" };
 
@@ -18,9 +19,9 @@ async function Works() {
   if (!user) {
     return (
       <div className="empty">
-        <p>Sign in to see the works you have recorded.</p>
+        <p><T>{"Sign in to see the works you have recorded."}</T></p>
         <Link href="/login?next=/dashboard" className="btn">
-          Sign in with email
+          <T>{"Sign in with email"}</T>
         </Link>
       </div>
     );
@@ -42,7 +43,7 @@ async function Works() {
   if (error)
     return (
       <div className="result err" role="alert">
-        <p>Could not load your works: {error.message}</p>
+        <p><T>{"Could not load your works:"}</T> {error.message}</p>
       </div>
     );
   const quota = await accountQuota(user.id);
@@ -52,18 +53,18 @@ async function Works() {
     <>
       <div className="account-bar">
         <span>
-          Signed in as <strong>{user.email ?? "an account without email"}</strong>
+          <T>{"Signed in as"}</T>{" "}<strong>{user.email ?? <T>{"an account without email"}</T>}</strong>
         </span>
         <span className="quota" aria-label={`${used} of ${quota} works used`}>
           {Array.from({ length: Math.min(quota, 10) }, (_, i) => (
             <span key={i} className="quota-pip" data-used={i < used} aria-hidden />
           ))}
-          {used} of {quota} works used
+          <T vars={{ used, quota }}>{"{used} of {quota} works used"}</T>
         </span>
         {pkg && used >= quota - 1 && <BuyQuota works={pkg.works} price={pkg.price} />}
         <form action="/auth/logout" method="post">
           <button type="submit" className="btn btn-ghost btn-sm">
-            Sign out
+            <T>{"Sign out"}</T>
           </button>
         </form>
       </div>
@@ -78,15 +79,15 @@ export default function DashboardPage() {
     <div className="container">
       <header className="page-head page-head-row">
         <div>
-          <h1>My works</h1>
-          <p className="lead">Queued works are sent to the blockchain in a daily batch.</p>
+          <h1><T>{"My works"}</T></h1>
+          <p className="lead"><T>{"Queued works are sent to the blockchain in a daily batch."}</T></p>
         </div>
         <Link href="/record" className="btn btn-seal">
-          Record a new work
+          <T>{"Record a new work"}</T>
         </Link>
       </header>
       {supabaseConfigured() ? (
-        <Suspense fallback={<p className="status-line">Loading…</p>}>
+        <Suspense fallback={<p className="status-line"><T>{"Loading…"}</T></p>}>
           <Works />
         </Suspense>
       ) : (

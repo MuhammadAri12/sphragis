@@ -4,6 +4,7 @@ import { supabaseConfigured } from "@/lib/supabase/config";
 import { LoginForm } from "./LoginForm";
 import { NotConfigured } from "@/components/NotConfigured";
 import { SphragisMark } from "@/components/SphragisMark";
+import { T } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "Sign in — Sphragis" };
 
@@ -18,8 +19,8 @@ export default function LoginPage() {
   return (
     <div className="container">
       <header className="page-head">
-        <h1>Sign in without a password.</h1>
-        <p className="lead">We send a sign-in link to your email. Open the link on this device.</p>
+        <h1><T>{"Sign in without a password."}</T></h1>
+        <p className="lead"><T>{"We send a sign-in link to your email. Open the link on this device."}</T></p>
       </header>
 
       <div className="split">
@@ -28,21 +29,21 @@ export default function LoginPage() {
 
           <ul className="assurances">
             <li>
-              <strong>Your email stays off the chain.</strong> Records carry only a scrambled reference to your account.
+              <strong><T>{"Your email stays off the chain."}</T></strong>{" "}<T>{"Records carry only a scrambled reference to your account."}</T>
             </li>
             <li>
-              <strong>Your files stay on your device.</strong> Only their 64-character fingerprint is ever sent.
+              <strong><T>{"Your files stay on your device."}</T></strong>{" "}<T>{"Only their 64-character fingerprint is ever sent."}</T>
             </li>
           </ul>
 
           <p className="login-alt">
-            <span>Rather not make an account?</span> <Link href="/record">Record with your own wallet</Link>
+            <span><T>{"Rather not make an account?"}</T></span> <Link href="/record"><T>{"Record with your own wallet"}</T></Link>
           </p>
         </section>
 
         <aside className="stack">
           <figure className="mail-card" aria-label="Example of the sign-in email">
-            <span className="mail-example">Example email</span>
+            <span className="mail-example"><T>{"Example email"}</T></span>
             <div className="mail-head">
               <SphragisMark size={28} className="mail-mark" />
               <div>
@@ -54,7 +55,7 @@ export default function LoginPage() {
             <span className="mail-button" aria-hidden>
               Log In
             </span>
-            <figcaption className="mail-note">This is only a preview. Open the real email in your inbox and press Log In there. Check your spam folder if it hasn&apos;t arrived in a minute.</figcaption>
+            <figcaption className="mail-note"><T>{"This is only a preview. Open the real email in your inbox and press Log In there. Check your spam folder if it hasn't arrived in a minute."}</T></figcaption>
           </figure>
 
           <ol className="flow" aria-label="How signing in works">
@@ -63,8 +64,8 @@ export default function LoginPage() {
                 <span className="flow-num" aria-hidden>
                   {i + 1}
                 </span>
-                <h3>{f.title}</h3>
-                <p>{f.body}</p>
+                <h3><T>{f.title}</T></h3>
+                <p><T>{f.body}</T></p>
               </li>
             ))}
           </ol>

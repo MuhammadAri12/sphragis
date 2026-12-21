@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ACCOUNT_QUOTA } from "@/lib/works";
+import { T } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Questions and answers — Sphragis",
@@ -25,7 +26,11 @@ const GROUPS: { title: string; items: { q: string; a: React.ReactNode }[] }[] = 
       },
       {
         q: "How much does it cost?",
-        a: `It is free with an email account, up to ${ACCOUNT_QUOTA} works. You do not need a wallet or any crypto: Sphragis pays the network fee. If you have your own wallet, you can also record with it and pay the fee yourself.`,
+        a: (
+          <T vars={{ n: ACCOUNT_QUOTA }}>
+            {"It is free with an email account, up to {n} works. You do not need a wallet or any crypto: Sphragis pays the network fee. If you have your own wallet, you can also record with it and pay the fee yourself."}
+          </T>
+        ),
       },
     ],
   },
@@ -70,8 +75,8 @@ const GROUPS: { title: string; items: { q: string; a: React.ReactNode }[] }[] = 
         q: "How does someone check my work?",
         a: (
           <>
-            They open the <Link href="/verify">Verify page</Link> and choose the file, or scan the QR code on your certificate. The page
-            reads the record straight from the blockchain, with no account needed.
+            <T>{"They open the"}</T> <Link href="/verify"><T>{"Verify page"}</T></Link>{" "}
+            <T>{"and choose the file, or scan the QR code on your certificate. The page reads the record straight from the blockchain, with no account needed."}</T>
           </>
         ),
       },
@@ -91,24 +96,24 @@ export default function FaqPage() {
   return (
     <div className="container">
       <header className="page-head">
-        <h1>Questions and answers</h1>
-        <p className="lead">What Sphragis records, what it proves, and how to keep your proof valid.</p>
+        <h1><T>{"Questions and answers"}</T></h1>
+        <p className="lead"><T>{"What Sphragis records, what it proves, and how to keep your proof valid."}</T></p>
       </header>
       <div className="faq stack">
         {GROUPS.map((g) => (
           <section key={g.title} aria-labelledby={`faq-${g.title}`}>
-            <h2 id={`faq-${g.title}`} className="faq-group">{g.title}</h2>
+            <h2 id={`faq-${g.title}`} className="faq-group"><T>{g.title}</T></h2>
             {g.items.map((it) => (
               <details key={it.q} className="faq-item">
-                <summary>{it.q}</summary>
-                <div className="faq-a">{it.a}</div>
+                <summary><T>{it.q}</T></summary>
+                <div className="faq-a">{typeof it.a === "string" ? <T>{it.a}</T> : it.a}</div>
               </details>
             ))}
           </section>
         ))}
       </div>
       <p style={{ marginTop: 32 }}>
-        <Link href="/record" className="btn btn-seal">Record a work</Link>
+        <Link href="/record" className="btn btn-seal"><T>{"Record a work"}</T></Link>
       </p>
     </div>
   );

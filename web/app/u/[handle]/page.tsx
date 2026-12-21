@@ -5,6 +5,7 @@ import { formatWaktu, shortHash } from "@/lib/format";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { CATEGORY_LABEL } from "@/app/record/AccountRegister";
 import type { Category } from "@/lib/works";
+import { T } from "@/lib/i18n";
 
 export const instant = false;
 export const metadata: Metadata = { title: "Profile — Sphragis", robots: { index: false } };
@@ -15,7 +16,7 @@ type PublicWork = { id: string; title: string | null; hash: string; block_time: 
 export default function ProfilePage(props: PageProps<"/u/[handle]">) {
   return (
     <div className="container">
-      <Suspense fallback={<p className="status-line">Loading…</p>}>
+      <Suspense fallback={<p className="status-line"><T>{"Loading…"}</T></p>}>
         <Profile params={props.params} />
       </Suspense>
     </div>
@@ -33,8 +34,8 @@ async function Profile({ params }: Pick<PageProps<"/u/[handle]">, "params">) {
   if (!profile) {
     return (
       <header className="page-head">
-        <h1>No profile here.</h1>
-        <p className="lead">There is no Sphragis profile at this address.</p>
+        <h1><T>{"No profile here."}</T></h1>
+        <p className="lead"><T>{"There is no Sphragis profile at this address."}</T></p>
       </header>
     );
   }
@@ -55,18 +56,18 @@ async function Profile({ params }: Pick<PageProps<"/u/[handle]">, "params">) {
         {profile.bio && <p className="lead">{profile.bio}</p>}
       </header>
       {works.length === 0 ? (
-        <p className="empty">No public works yet.</p>
+        <p className="empty"><T>{"No public works yet."}</T></p>
       ) : (
         <ul className="profile-works">
           {works.map((w) => (
             <li key={w.id} className="sheet">
-              {w.category && <span className="work-cat">{CATEGORY_LABEL[w.category]}</span>}
+              {w.category && <span className="work-cat"><T>{CATEGORY_LABEL[w.category]}</T></span>}
               <h2 className="work-title">{w.title ?? "Untitled"}</h2>
               <p className="work-desc">
                 Recorded {formatWaktu(Math.floor(new Date(w.block_time).getTime() / 1000)).utc} ·{" "}
                 <span className="mono">{shortHash(w.hash as `0x${string}`)}</span>
               </p>
-              <Link href={`/w/${w.hash}`}>See the record</Link>
+              <Link href={`/w/${w.hash}`}><T>{"See the record"}</T></Link>
             </li>
           ))}
         </ul>

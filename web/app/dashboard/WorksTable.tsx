@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { buildCertificate, certificateOwnerName } from "@/lib/certificate";
 import { chain, explorerTxUrl } from "@/lib/chain";
 import { KARYA_REGISTRY } from "@/lib/contract.generated";
-import { formatWaktu, sentLabel, shortHash } from "@/lib/format";
+import { formatWaktu, shortHash } from "@/lib/format";
 import type { Hex32 } from "@/lib/hash";
 import type { WorkStatus } from "@/lib/works";
 import { downloadPdf } from "@/lib/download";
@@ -14,6 +14,7 @@ import { worksCsv } from "@/lib/csv";
 import { CATEGORIES, type Category } from "@/lib/works";
 import { CATEGORY_LABEL } from "@/app/record/AccountRegister";
 import { CertificateImage } from "./CertificateImage";
+import { T, useT } from "@/lib/i18n";
 
 export type WorkView = {
   id: string;
@@ -37,7 +38,12 @@ const LANG_KEY = "sphragis:cert-lang";
 const langListeners = new Set<() => void>();
 const langStore = {
   subscribe: (fn: () => void) => (langListeners.add(fn), () => langListeners.delete(fn)),
-  get: (): "en" | "id" => (localStorage.getItem(LANG_KEY) === "id" ? "id" : "en"),
+  // Belum dipilih: ikuti bahasa situs.
+  get: (): "en" | "id" => {
+    const v = localStorage.getItem(LANG_KEY) ?? localStorage.getItem("sphragis:lang");
+    if (v === "id" || v === "en") return v;
+    return navigator.language?.toLowerCase().startsWith("id") ? "id" : "en";
+  },
   set: (v: "en" | "id") => {
     localStorage.setItem(LANG_KEY, v);
     langListeners.forEach((fn) => fn());
@@ -64,6 +70,7 @@ const nameStore = {
 };
 
 export function WorksTable({ works, email }: { works: WorkView[]; email: string | null }) {
+  const t = useT();
   const displayName = useSyncExternalStore(nameStore.subscribe, nameStore.get, () => "");
   const ownerName = certificateOwnerName(displayName, email);
   const [busy, setBusy] = useState<string | null>(null);
@@ -75,7 +82,7 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
       body: JSON.stringify({ isPublic: on }),
     });
     if (!res.ok) {
-      alert((await res.json().catch(() => ({}))).error ?? "Could not update this work.");
+      alert(t((await res.json().catch(() => ({}))).error ?? "Could not update this work."));
       return;
     }
     setPublicIds((prev) => {
@@ -185,9 +192,9 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
   if (works.length === 0) {
     return (
       <div className="empty">
-        <p>You have not recorded any works yet.</p>
+        <p><T>{"You have not recorded any works yet."}</T></p>
         <Link href="/record" className="btn btn-seal">
-          Record your first work
+          <T>{"Record your first work"}</T>
         </Link>
       </div>
     );
@@ -196,7 +203,7 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
   return (
     <div>
       <div className="works-toolbar">
-        <label htmlFor="certname">Name on certificates</label>
+        <label htmlFor="certname"><T>{"Name on certificates"}</T></label>
         <input
           id="certname"
           type="text"
@@ -208,72 +215,72 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
           placeholder={ownerName}
         />
         <span id="certname-hint" className="hint">
-          Leave empty to use your masked email. Saved in this browser only.
+          <T>{"Leave empty to use your masked email. Saved in this browser only."}</T>
         </span>
-        <label htmlFor="certlang">Certificate language</label>
+        <label htmlFor="certlang"><T>{"Certificate language"}</T></label>
         <select id="certlang" value={lang} onChange={(e) => setLang(e.target.value as "en" | "id")}>
-          <option value="en">English</option>
-          <option value="id">Bahasa Indonesia</option>
+          <option value="en"><T>{"English"}</T></option>
+          <option value="id"><T>{"Bahasa Indonesia"}</T></option>
         </select>
       </div>
 
-      <div className="works-filters" role="search" aria-label="Filter your works">
+      <div className="works-filters" role="search" aria-label={t("Filter your works")}>
         <div className="wf-search">
-          <label htmlFor="wq">Search</label>
+          <label htmlFor="wq"><T>{"Search"}</T></label>
           <input id="wq" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Title, tag, description or hash" />
         </div>
         <div>
-          <label htmlFor="wst">Status</label>
+          <label htmlFor="wst"><T>{"Status"}</T></label>
           <select id="wst" value={fStatus} onChange={(e) => setFStatus(e.target.value)}>
-            <option value="">All</option>
-            <option value="anchored">Recorded</option>
-            <option value="pending">Queued</option>
-            <option value="duplicate">Recorded by someone else</option>
-            <option value="failed">Failed</option>
+            <option value=""><T>{"All"}</T></option>
+            <option value="anchored"><T>{"Recorded"}</T></option>
+            <option value="pending"><T>{"Queued"}</T></option>
+            <option value="duplicate"><T>{"Recorded by someone else"}</T></option>
+            <option value="failed"><T>{"Failed"}</T></option>
           </select>
         </div>
         <div>
-          <label htmlFor="wcat">Category</label>
+          <label htmlFor="wcat"><T>{"Category"}</T></label>
           <select id="wcat" value={fCat} onChange={(e) => setFCat(e.target.value)}>
-            <option value="">All</option>
+            <option value=""><T>{"All"}</T></option>
             {CATEGORIES.map((c) => (
-              <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>
+              <option key={c} value={c}>{t(CATEGORY_LABEL[c])}</option>
             ))}
           </select>
         </div>
         <div>
-          <label htmlFor="wsort">Sort</label>
+          <label htmlFor="wsort"><T>{"Sort"}</T></label>
           <select id="wsort" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-            <option value="new">Newest first</option>
-            <option value="old">Oldest first</option>
-            <option value="title">Title A–Z</option>
+            <option value="new"><T>{"Newest first"}</T></option>
+            <option value="old"><T>{"Oldest first"}</T></option>
+            <option value="title"><T>{"Title A–Z"}</T></option>
           </select>
         </div>
         <button type="button" className="btn btn-ghost btn-sm" onClick={exportCsv} disabled={shown.length === 0}>
-          Export CSV
+          <T>{"Export CSV"}</T>
         </button>
       </div>
       <p className="works-count" aria-live="polite">
-        Showing {shown.length} of {works.length} {works.length === 1 ? "work" : "works"}
+        {t(works.length === 1 ? "Showing {n} of {total} work" : "Showing {n} of {total} works", { n: shown.length, total: works.length })}
       </p>
-      {shown.length === 0 && <p className="empty">No works match these filters.</p>}
+      {shown.length === 0 && <p className="empty"><T>{"No works match these filters."}</T></p>}
 
-      <ul className="works" aria-label="Your works">
+      <ul className="works" aria-label={t("Your works")}>
         {shown.map((w) => {
           const tx = w.tx_hash ? explorerTxUrl(w.tx_hash) : null;
           const status = w.status === "submitting" ? "pending" : w.status;
           return (
             <li key={w.id} className="work">
               <div>
-                {w.category && <span className="work-cat">{CATEGORY_LABEL[w.category]}</span>}
-                <h3 className="work-title">{w.title ?? <span className="untitled">Untitled</span>}</h3>
+                {w.category && <span className="work-cat">{t(CATEGORY_LABEL[w.category])}</span>}
+                <h3 className="work-title">{w.title ?? <span className="untitled"><T>{"Untitled"}</T></span>}</h3>
                 {w.description && <p className="work-desc">{w.description}</p>}
                 {w.parent_id && (
                   <p className="work-desc">
-                    New version of {works.find((p) => p.id === w.parent_id)?.title ?? "an earlier work"}
+                    {t("New version of {title}", { title: works.find((p) => p.id === w.parent_id)?.title ?? t("an earlier work") })}
                   </p>
                 )}
-                {!!w.collaborators?.length && <p className="work-desc">Made with {w.collaborators.join(", ")}</p>}
+                {!!w.collaborators?.length && <p className="work-desc">{t("Made with {names}", { names: w.collaborators.join(", ") })}</p>}
                 {!!w.tags?.length && (
                   <div className="work-tags">
                     {w.tags.map((t) => (
@@ -282,55 +289,55 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
                   </div>
                 )}
                 <div className="work-meta">
-                  <span>{w.block_time ? formatWaktu(new Date(w.block_time).getTime() / 1000).utc : sentLabel(w.created_at)}</span>
+                  <span>{w.block_time ? formatWaktu(new Date(w.block_time).getTime() / 1000).utc : t("Sent {when}", { when: formatWaktu(new Date(w.created_at).getTime() / 1000).utc })}</span>
                   <button
                     type="button"
                     className="work-hash"
-                    aria-label={copied === w.id ? "Hash copied" : `Copy hash ${w.hash}`}
+                    aria-label={copied === w.id ? t("Hash copied") : t("Copy hash {hash}", { hash: w.hash })}
                     onClick={() => {
                       navigator.clipboard.writeText(w.hash);
                       setCopied(w.id);
                     }}
                   >
-                    {copied === w.id ? "Copied" : shortHash(w.hash)}
+                    {copied === w.id ? t("Copied") : shortHash(w.hash)}
                   </button>
                 </div>
               </div>
               <div className="work-status">
-                <span className={`chip ${status}`}>{LABEL[w.status]}</span>
+                <span className={`chip ${status}`}>{t(LABEL[w.status])}</span>
                 {tx && (
                   <a href={tx} target="_blank" rel="noreferrer">
-                    Transaction
+                    <T>{"Transaction"}</T>
                   </a>
                 )}
-                {w.status === "duplicate" && <Link href={`/verify?hash=${w.hash}`}>View record</Link>}
+                {w.status === "duplicate" && <Link href={`/verify?hash=${w.hash}`}><T>{"View record"}</T></Link>}
                 {w.status === "anchored" && <Link href={`/w/${w.hash}`}>Public link &amp; badge</Link>}
                 {w.status === "anchored" && w.is_public !== undefined && (
                   <label className="public-toggle">
                     <input type="checkbox" checked={publicIds.has(w.id)} onChange={(e) => togglePublic(w, e.target.checked)} />
-                    Show on my profile
+                    <T>{"Show on my profile"}</T>
                   </label>
                 )}
               </div>
               <div className="work-action">
                 <button className="btn btn-ghost btn-sm" disabled={busy === w.id} onClick={() => openPreview(w)}>
-                  {busy === w.id ? "Opening…" : "Preview"}
+                  {busy === w.id ? t("Opening…") : t("Preview")}
                 </button>
                 {w.status === "anchored" && (
                   <button className="btn btn-ghost btn-sm" disabled={busy === w.id} onClick={() => certificate(w)}>
-                    {busy === w.id ? "Creating…" : "Download certificate"}
+                    {busy === w.id ? t("Creating…") : t("Download certificate")}
                   </button>
                 )}
                 <button
                   className="btn btn-ghost btn-sm btn-danger"
                   disabled={w.status === "submitting"}
-                  title={w.status === "submitting" ? "Being recorded right now" : undefined}
+                  title={w.status === "submitting" ? t("Being recorded right now") : undefined}
                   onClick={() => {
                     setDeleteError(null);
                     setToDelete(w);
                   }}
                 >
-                  Delete
+                  <T>{"Delete"}</T>
                 </button>
               </div>
             </li>
@@ -338,67 +345,66 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
         })}
       </ul>
 
-      <Modal open={!!preview} onClose={closePreview} label="Work preview" wide={!!preview?.pdf}>
+      <Modal open={!!preview} onClose={closePreview} label={t("Work preview")} wide={!!preview?.pdf}>
         {preview && (
           <>
-            <h2>{preview.work.title ?? "Untitled"}</h2>
+            <h2>{preview.work.title ?? t("Untitled")}</h2>
             <dl className="preview-facts">
-              <dt>Status</dt>
-              <dd>{LABEL[preview.work.status]}</dd>
-              <dt>{preview.work.block_time ? "Recorded" : "Sent"}</dt>
+              <dt><T>{"Status"}</T></dt>
+              <dd>{t(LABEL[preview.work.status])}</dd>
+              <dt>{preview.work.block_time ? t("Recorded") : t("Sent")}</dt>
               <dd>
                 {preview.work.block_time
                   ? formatWaktu(new Date(preview.work.block_time).getTime() / 1000).utc
-                  : sentLabel(preview.work.created_at)}
+                  : t("Sent {when}", { when: formatWaktu(new Date(preview.work.created_at).getTime() / 1000).utc })}
               </dd>
-              <dt>Fingerprint</dt>
+              <dt><T>{"Fingerprint"}</T></dt>
               <dd className="mono">{preview.work.hash}</dd>
             </dl>
             {preview.pdf ? (
-              <CertificateImage bytes={preview.pdf} alt={`Certificate for ${preview.work.title ?? "Untitled"}`} />
+              <CertificateImage bytes={preview.pdf} alt={t("Certificate for {title}", { title: preview.work.title ?? t("Untitled") })} />
             ) : (
-              <p className="hint">The certificate becomes available once the work is recorded on the blockchain.</p>
+              <p className="hint"><T>{"The certificate becomes available once the work is recorded on the blockchain."}</T></p>
             )}
             <div className="modal-actions">
               {preview.pdf && (
                 <button className="btn btn-sm modal-primary" onClick={() => certificate(preview.work)}>
-                  Download certificate
+                  <T>{"Download certificate"}</T>
                 </button>
               )}
               <Link className="btn btn-ghost btn-sm" href={`/verify?hash=${preview.work.hash}`}>
-                Verify
+                <T>{"Verify"}</T>
               </Link>
               <button className="btn btn-ghost btn-sm" onClick={closePreview}>
-                Close
+                <T>{"Close"}</T>
               </button>
             </div>
           </>
         )}
       </Modal>
 
-      <Modal open={!!toDelete} onClose={() => !deleting && setToDelete(null)} label="Delete work">
+      <Modal open={!!toDelete} onClose={() => !deleting && setToDelete(null)} label={t("Delete work")}>
         {toDelete && (
           <>
-            <h2>Delete “{toDelete.title ?? "Untitled"}”?</h2>
+            <h2>{t("Delete “{title}”?", { title: toDelete.title ?? t("Untitled") })}</h2>
             {toDelete.status === "pending" || toDelete.status === "failed" ? (
-              <p>It has not been recorded yet, so it is removed completely and you get this work back in your quota.</p>
+              <p><T>{"It has not been recorded yet, so it is removed completely and you get this work back in your quota."}</T></p>
             ) : (
               <p>
-                It stays on the blockchain forever and can still be verified. Deleting only removes it from this list,
-                and it keeps counting toward your quota.
+                <T>{"It stays on the blockchain forever and can still be verified. Deleting only removes it from this list, and it keeps counting toward your quota."}</T>
               </p>
             )}
             {deleteError && (
               <p className="result err" role="alert">
-                {deleteError}
+                {t(deleteError)}
               </p>
             )}
             <div className="modal-actions">
               <button className="btn btn-ghost btn-sm" onClick={() => setToDelete(null)} disabled={deleting}>
-                Cancel
+                <T>{"Cancel"}</T>
               </button>
               <button className="btn btn-sm btn-danger-solid modal-primary" onClick={confirmDelete} disabled={deleting}>
-                {deleting ? "Deleting…" : "Delete"}
+                {deleting ? t("Deleting…") : t("Delete")}
               </button>
             </div>
           </>

@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import type { ChainRecord } from "@/lib/chain";
 import { chain, explorerAddressUrl } from "@/lib/chain";
 import { formatWaktu } from "@/lib/format";
@@ -10,7 +11,7 @@ export function RecordFacts({ record, txHash }: { record: ChainRecord; txHash?: 
   return (
     <dl className="facts">
       <div>
-        <dt>Time</dt>
+        <dt><T>Time</T></dt>
         <dd>
           {w.utc}
           <br />
@@ -18,11 +19,11 @@ export function RecordFacts({ record, txHash }: { record: ChainRecord; txHash?: 
         </dd>
       </div>
       <div>
-        <dt>Fingerprint</dt>
+        <dt><T>Fingerprint</T></dt>
         <dd className="mono">{record.hash}</dd>
       </div>
       <div>
-        <dt>Recorded by</dt>
+        <dt><T>Recorded by</T></dt>
         <dd className="mono">
           {addrUrl ? (
             <a href={addrUrl} target="_blank" rel="noreferrer">
@@ -34,12 +35,12 @@ export function RecordFacts({ record, txHash }: { record: ChainRecord; txHash?: 
         </dd>
       </div>
       <div>
-        <dt>Network</dt>
+        <dt><T>Network</T></dt>
         <dd>{chain.name}</dd>
       </div>
       {txHash && (
         <div>
-          <dt>Transaction</dt>
+          <dt><T>Transaction</T></dt>
           <dd className="mono">
             {txUrl ? (
               <a href={txUrl} target="_blank" rel="noreferrer">
