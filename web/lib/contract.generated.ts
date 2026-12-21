@@ -1,8 +1,8 @@
 // Dibuat otomatis oleh contracts/scripts/deploy.js — jangan diedit manual.
 export const KARYA_REGISTRY = {
-  address: "0x5FbDB2315678afecb367f032d93F642f64180aa3" as const,
-  chainId: 31337,
-  deployBlock: 1n,
+  address: "0x039F8F8d62e79A3579F36E26d1DFB391D7D58e50" as const,
+  chainId: 11155111,
+  deployBlock: 12385002n,
   abi: [
   {
     "inputs": [

@@ -1,5 +1,5 @@
 import { createPublicClient, http, type Chain, type PublicClient } from "viem";
-import { base, baseSepolia, hardhat } from "viem/chains";
+import { base, baseSepolia, hardhat, sepolia } from "viem/chains";
 import { KARYA_REGISTRY } from "./contract.generated";
 import type { Hex32 } from "./hash";
 
@@ -10,9 +10,14 @@ export type ChainRecord = {
   ownerRef: Hex32;
 };
 
-const CHAINS: Record<number, Chain> = { [base.id]: base, [baseSepolia.id]: baseSepolia, [hardhat.id]: hardhat };
+const CHAINS: Record<number, Chain> = {
+  [base.id]: base,
+  [baseSepolia.id]: baseSepolia,
+  [sepolia.id]: sepolia,
+  [hardhat.id]: hardhat,
+};
 
-export const CHAIN_ID = Number(process.env.NEXT_PUBLIC_CHAIN_ID ?? KARYA_REGISTRY.chainId);
+export const CHAIN_ID = Number(process.env.NEXT_PUBLIC_CHAIN_ID || KARYA_REGISTRY.chainId);
 export const chain: Chain = CHAINS[CHAIN_ID] ?? hardhat;
 
 export const publicClient = createPublicClient({
