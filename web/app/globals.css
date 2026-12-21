@@ -1600,7 +1600,7 @@ main:has(> .closing) {
 
 @media (min-width: 760px) {
   .work {
-    grid-template-columns: minmax(0, 1fr) minmax(150px, auto) 190px;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, auto) minmax(190px, auto);
     align-items: center;
     gap: var(--s6);
   }
@@ -2151,4 +2151,98 @@ body {
 
 .quota-pip:last-of-type {
   margin-right: 4px;
+}
+
+/* Preview & Delete di My works */
+.work-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  justify-content: flex-end;
+}
+.btn-danger {
+  color: var(--seal-deep);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--seal-wash);
+}
+.btn-danger-solid {
+  background: var(--seal);
+  border-color: var(--seal);
+  color: var(--wax);
+}
+.btn-danger-solid:hover:not(:disabled) {
+  background: var(--seal-deep);
+}
+.modal {
+  width: min(520px, calc(100vw - 2 * var(--s4)));
+  max-height: calc(100dvh - 2 * var(--s5));
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--sheet);
+  color: var(--ink);
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+}
+.modal-wide {
+  width: min(820px, calc(100vw - 2 * var(--s4)));
+}
+.modal::backdrop {
+  background: rgb(22 19 15 / 0.45);
+}
+.modal[open] {
+  animation: drop 0.22s ease-out;
+}
+.modal-body {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s5);
+}
+.modal-body h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.modal-body p {
+  margin: 0;
+}
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s2);
+}
+.preview-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--s2) var(--s4);
+  margin: 0;
+}
+.preview-facts dt {
+  color: color-mix(in srgb, var(--ink) 65%, transparent);
+}
+.preview-facts dd {
+  margin: 0;
+  min-width: 0;
+}
+.preview-facts .mono {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.preview-pdf {
+  width: 100%;
+  height: min(62vh, 640px);
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+}
+@media (max-width: 560px) {
+  .modal-body {
+    padding: var(--s4);
+  }
+  .preview-facts {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .preview-facts dd {
+    margin-bottom: var(--s2);
+  }
 }

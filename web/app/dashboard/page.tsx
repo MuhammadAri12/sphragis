@@ -21,17 +21,21 @@ async function Works() {
       </div>
     );
   }
-  const { data, error } = await (await supabaseServer())
+  const db = await supabaseServer();
+  const { data, error } = await db
     .from("works")
     .select("id,title,hash,status,tx_hash,block_number,block_time,created_at")
+    .is("hidden_at", null)
     .order("created_at", { ascending: false });
+  // Karya tercatat yang disembunyikan tetap memakai jatah.
+  const { count } = await db.from("works").select("id", { count: "exact", head: true });
   if (error)
     return (
       <div className="result err" role="alert">
         <p>Could not load your works: {error.message}</p>
       </div>
     );
-  const used = Math.min(data?.length ?? 0, ACCOUNT_QUOTA);
+  const used = Math.min(count ?? data?.length ?? 0, ACCOUNT_QUOTA);
   return (
     <>
       <div className="account-bar">
@@ -61,7 +65,7 @@ export default function DashboardPage() {
       <header className="page-head page-head-row">
         <div>
           <h1>My works</h1>
-          <p className="lead">Queued works are recorded on the blockchain within a few minutes.</p>
+          <p className="lead">Queued works are sent to the blockchain in a daily batch.</p>
         </div>
         <Link href="/record" className="btn btn-seal">
           Record a new work

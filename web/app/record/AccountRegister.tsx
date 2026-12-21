@@ -65,7 +65,7 @@ export function AccountRegister() {
           <div className="result ok">
             <h3>Queued</h3>
             <p>
-              Your work will be recorded on the blockchain within a few minutes. Follow its status in <Link href="/dashboard">My works</Link>.
+              Your work is sent to the blockchain in the next daily batch. Follow its status in <Link href="/dashboard">My works</Link>.
             </p>
           </div>
         )}

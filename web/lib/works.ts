@@ -75,3 +75,32 @@ export async function handlePostWork(req: Request, deps: PostWorkDeps): Promise<
   }
   return json({ id: result.id, status: "pending" }, 201);
 }
+
+export type DeleteWorkDeps = {
+  getUserId: () => Promise<string | null>;
+  /** Baris milik pengguna ini, atau null bila tidak ada / milik orang lain. */
+  getOwnWork: (id: string, userId: string) => Promise<{ status: WorkStatus } | null>;
+  /** Hapus baris sungguhan (belum ada di blockchain, jadi jatah kembali). */
+  removeWork: (id: string, userId: string) => Promise<void>;
+  /** Sembunyikan dari daftar; baris tetap dihitung untuk jatah karena gas sudah dibayar. */
+  hideWork: (id: string, userId: string) => Promise<void>;
+};
+
+/** Logika DELETE /api/works/[id]. */
+export async function handleDeleteWork(id: string, deps: DeleteWorkDeps): Promise<Response> {
+  const userId = await deps.getUserId();
+  if (!userId) return json({ error: "Please sign in first" }, 401);
+
+  const work = await deps.getOwnWork(id, userId);
+  if (!work) return json({ error: "Work not found" }, 404);
+
+  if (work.status === "submitting") {
+    return json({ error: "This work is being recorded right now. Try again in a minute." }, 409);
+  }
+  if (work.status === "pending" || work.status === "failed") {
+    await deps.removeWork(id, userId);
+    return json({ deleted: true, quotaRestored: true }, 200);
+  }
+  await deps.hideWork(id, userId);
+  return json({ deleted: true, quotaRestored: false }, 200);
+}

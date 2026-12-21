@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { buildCertificate, certificateOwnerName } from "@/lib/certificate";
 import { chain, explorerTxUrl } from "@/lib/chain";
 import { KARYA_REGISTRY } from "@/lib/contract.generated";
@@ -46,10 +47,14 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
   const [busy, setBusy] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
-  async function certificate(w: WorkView) {
-    setBusy(w.id);
-    try {
-      const bytes = await buildCertificate({
+  const router = useRouter();
+  const [preview, setPreview] = useState<{ work: WorkView; pdfUrl: string | null } | null>(null);
+  const [toDelete, setToDelete] = useState<WorkView | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const certificateBytes = (w: WorkView) =>
+    buildCertificate({
         ownerName,
         title: w.title,
         hash: w.hash,
@@ -58,11 +63,49 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
         txHash: w.tx_hash,
         chainName: chain.name,
         contractAddress: KARYA_REGISTRY.address,
-        verifyUrl: `${window.location.origin}/verify?hash=${w.hash}`,
-      });
-      downloadPdf(bytes, `certificate-${w.hash.slice(2, 10)}.pdf`);
+      verifyUrl: `${window.location.origin}/verify?hash=${w.hash}`,
+    });
+
+  async function certificate(w: WorkView) {
+    setBusy(w.id);
+    try {
+      downloadPdf(await certificateBytes(w), `certificate-${w.hash.slice(2, 10)}.pdf`);
     } finally {
       setBusy(null);
+    }
+  }
+
+  async function openPreview(w: WorkView) {
+    if (w.status !== "anchored") return setPreview({ work: w, pdfUrl: null });
+    setBusy(w.id);
+    try {
+      const bytes = await certificateBytes(w);
+      const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
+      setPreview({ work: w, pdfUrl: url });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function closePreview() {
+    if (preview?.pdfUrl) URL.revokeObjectURL(preview.pdfUrl);
+    setPreview(null);
+  }
+
+  async function confirmDelete() {
+    if (!toDelete) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const res = await fetch(`/api/works/${toDelete.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        setDeleteError((await res.json().catch(() => null))?.error ?? "Could not delete this work.");
+        return;
+      }
+      setToDelete(null);
+      router.refresh();
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -129,16 +172,133 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
                 {w.status === "duplicate" && <Link href={`/verify?hash=${w.hash}`}>View record</Link>}
               </div>
               <div className="work-action">
+                <button className="btn btn-ghost btn-sm" disabled={busy === w.id} onClick={() => openPreview(w)}>
+                  {busy === w.id ? "Opening…" : "Preview"}
+                </button>
                 {w.status === "anchored" && (
                   <button className="btn btn-ghost btn-sm" disabled={busy === w.id} onClick={() => certificate(w)}>
                     {busy === w.id ? "Creating…" : "Download certificate"}
                   </button>
                 )}
+                <button
+                  className="btn btn-ghost btn-sm btn-danger"
+                  disabled={w.status === "submitting"}
+                  title={w.status === "submitting" ? "Being recorded right now" : undefined}
+                  onClick={() => {
+                    setDeleteError(null);
+                    setToDelete(w);
+                  }}
+                >
+                  Delete
+                </button>
               </div>
             </li>
           );
         })}
       </ul>
+
+      <Modal open={!!preview} onClose={closePreview} label="Work preview" wide={!!preview?.pdfUrl}>
+        {preview && (
+          <>
+            <h2>{preview.work.title ?? "Untitled"}</h2>
+            <dl className="preview-facts">
+              <dt>Status</dt>
+              <dd>{LABEL[preview.work.status]}</dd>
+              <dt>{preview.work.block_time ? "Recorded" : "Sent"}</dt>
+              <dd>
+                {preview.work.block_time
+                  ? formatWaktu(new Date(preview.work.block_time).getTime() / 1000).utc
+                  : sentLabel(preview.work.created_at)}
+              </dd>
+              <dt>Fingerprint</dt>
+              <dd className="mono">{preview.work.hash}</dd>
+            </dl>
+            {preview.pdfUrl ? (
+              <iframe className="preview-pdf" src={preview.pdfUrl} title="Certificate preview" />
+            ) : (
+              <p className="hint">The certificate becomes available once the work is recorded on the blockchain.</p>
+            )}
+            <div className="modal-actions">
+              <Link className="btn btn-ghost btn-sm" href={`/verify?hash=${preview.work.hash}`}>
+                Verify
+              </Link>
+              {preview.pdfUrl && (
+                <button className="btn btn-sm" onClick={() => certificate(preview.work)}>
+                  Download certificate
+                </button>
+              )}
+              <button className="btn btn-ghost btn-sm" onClick={closePreview}>
+                Close
+              </button>
+            </div>
+          </>
+        )}
+      </Modal>
+
+      <Modal open={!!toDelete} onClose={() => !deleting && setToDelete(null)} label="Delete work">
+        {toDelete && (
+          <>
+            <h2>Delete “{toDelete.title ?? "Untitled"}”?</h2>
+            {toDelete.status === "pending" || toDelete.status === "failed" ? (
+              <p>It has not been recorded yet, so it is removed completely and you get this work back in your quota.</p>
+            ) : (
+              <p>
+                It stays on the blockchain forever and can still be verified. Deleting only removes it from this list,
+                and it keeps counting toward your quota.
+              </p>
+            )}
+            {deleteError && (
+              <p className="result err" role="alert">
+                {deleteError}
+              </p>
+            )}
+            <div className="modal-actions">
+              <button className="btn btn-ghost btn-sm" onClick={() => setToDelete(null)} disabled={deleting}>
+                Cancel
+              </button>
+              <button className="btn btn-sm btn-danger-solid" onClick={confirmDelete} disabled={deleting}>
+                {deleting ? "Deleting…" : "Delete"}
+              </button>
+            </div>
+          </>
+        )}
+      </Modal>
     </div>
+  );
+}
+
+function Modal({
+  open,
+  onClose,
+  label,
+  wide,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  label: string;
+  wide?: boolean;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    <dialog
+      ref={ref}
+      className={`modal${wide ? " modal-wide" : ""}`}
+      aria-label={label}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className="modal-body">{children}</div>
+    </dialog>
   );
 }
