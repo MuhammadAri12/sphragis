@@ -41,7 +41,8 @@ export default function LoginPage() {
         </section>
 
         <aside className="stack">
-          <figure className="mail-card" aria-label="What the sign-in email looks like">
+          <figure className="mail-card" aria-label="Example of the sign-in email">
+            <span className="mail-example">Example email</span>
             <div className="mail-head">
               <SphragisMark size={28} className="mail-mark" />
               <div>
@@ -53,7 +54,7 @@ export default function LoginPage() {
             <span className="mail-button" aria-hidden>
               Log In
             </span>
-            <figcaption className="mail-note">Look for this email. Check your spam folder if it hasn&apos;t arrived in a minute.</figcaption>
+            <figcaption className="mail-note">This is only a preview. Open the real email in your inbox and press Log In there. Check your spam folder if it hasn&apos;t arrived in a minute.</figcaption>
           </figure>
 
           <ol className="flow" aria-label="How signing in works">

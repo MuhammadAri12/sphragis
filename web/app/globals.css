@@ -2284,3 +2284,11 @@ body {
     margin-bottom: var(--s2);
   }
 }
+
+.mail-example {
+  display: inline-flex; align-items: center; gap: .45em; margin-bottom: 14px;
+  font: 600 11px/1 var(--font-mono, "IBM Plex Mono", monospace); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--seal, #b3261e); border: 1px dashed currentColor; padding: 6px 9px;
+}
+.mail-example::before { content: ""; width: 7px; height: 7px; background: currentColor; transform: rotate(45deg); }
+.mail-card .mail-button { cursor: default; pointer-events: none; opacity: .55; border-style: dashed; }
