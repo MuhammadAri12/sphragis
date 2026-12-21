@@ -542,7 +542,10 @@ label {
 }
 
 input[type="text"],
-input[type="email"] {
+input[type="email"],
+input[type="search"],
+select,
+.stack > div > textarea {
   width: 100%;
   min-height: 48px;
   padding: 0 14px;
@@ -556,12 +559,18 @@ input[type="email"] {
 }
 
 input[type="text"]:hover,
-input[type="email"]:hover {
+input[type="email"]:hover,
+input[type="search"]:hover,
+select:hover,
+.stack > div > textarea:hover {
   border-color: var(--ink-3);
 }
 
 input[type="text"]:focus-visible,
-input[type="email"]:focus-visible {
+input[type="email"]:focus-visible,
+input[type="search"]:focus-visible,
+select:focus-visible,
+.stack > div > textarea:focus-visible {
   outline: none;
   border-color: var(--ink);
   box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.22);
@@ -2292,3 +2301,41 @@ body {
 }
 .mail-example::before { content: ""; width: 7px; height: 7px; background: currentColor; transform: rotate(45deg); }
 .mail-card .mail-button { cursor: default; pointer-events: none; opacity: .55; border-style: dashed; }
+
+/* ---------- public work page: badge + embed codes ---------- */
+.badge-preview { display: block; max-width: 100%; height: 36px; width: auto; }
+.embed-row { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.embed-label { font: 600 11px/1 var(--font-mono, "IBM Plex Mono", monospace); letter-spacing: .1em; text-transform: uppercase; color: var(--muted, #5c5449); }
+.embed-code { display: block; overflow-x: auto; white-space: nowrap; padding: 8px 10px; background: var(--paper, #f4f0e6); border: 1px solid var(--line, #d6ccb9); font-size: 12px; }
+@media (max-width: 560px) { .embed-row { grid-template-columns: 1fr auto; } .embed-label { grid-column: 1 / -1; } }
+
+/* ---------- My works: filters ---------- */
+.works-filters { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: end; margin: 18px 0 6px; }
+.works-filters label { display: block; font-size: 12px; margin-bottom: 4px; }
+.works-filters input, .works-filters select { width: 100%; }
+.works-count { font-size: 13px; color: var(--muted, #5c5449); margin: 6px 0 12px; }
+@media (max-width: 760px) { .works-filters { grid-template-columns: 1fr 1fr; } .works-filters .wf-search { grid-column: 1 / -1; } }
+.work-desc { margin: 6px 0 0; font-size: 14px; color: var(--muted, #5c5449); max-width: 60ch; }
+.work-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.work-tag { font: 500 11px/1 var(--font-mono, "IBM Plex Mono", monospace); padding: 4px 7px; border: 1px solid var(--line, #d6ccb9); background: var(--sheet, #fffdf7); }
+.work-cat { font: 600 10px/1 var(--font-mono, "IBM Plex Mono", monospace); letter-spacing: .1em; text-transform: uppercase; color: var(--seal, #b3261e); }
+.meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .meta-grid { grid-template-columns: 1fr; } }
+
+.stack > div > textarea { padding: 12px 14px; min-height: 96px; resize: vertical; line-height: 1.5; }
+
+/* ---------- FAQ ---------- */
+.faq { max-width: 760px; }
+.faq-group { font-size: 1.25rem; margin: 28px 0 8px; }
+.faq-item { border-top: 1px solid var(--line, #d6ccb9); }
+.faq-item:last-child { border-bottom: 1px solid var(--line, #d6ccb9); }
+.faq-item summary { cursor: pointer; list-style: none; padding: 16px 32px 16px 0; font-weight: 600; position: relative; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 9px; height: 9px; margin-top: -6px; border-right: 2px solid var(--seal, #b3261e); border-bottom: 2px solid var(--seal, #b3261e); transform: rotate(45deg); transition: transform .2s; }
+.faq-item[open] summary::after { transform: rotate(-135deg); margin-top: -1px; }
+.faq-item summary:focus-visible { outline: 2px solid var(--seal, #b3261e); outline-offset: 2px; }
+.faq-a { padding: 0 0 18px; color: var(--ink-2, #3a342c); line-height: 1.65; max-width: 65ch; }
+
+.split > * { min-width: 0; }
+.embed-row > * { min-width: 0; }
+.embed-row { grid-template-columns: minmax(0,1fr) auto; } .embed-label { grid-column: 1 / -1; }

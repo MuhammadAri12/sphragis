@@ -14,7 +14,36 @@ export type CertificateInput = {
   chainName: string;
   contractAddress: string;
   verifyUrl: string;
+  /** Bahasa teks sertifikat. Default Inggris. */
+  lang?: "en" | "id";
 };
+
+const TEXT = {
+  en: {
+    heading: "Proof of Time Certificate",
+    intro: "This document states that the file with the fingerprint below was recorded on a public blockchain at the time shown.",
+    untitled: "Untitled",
+    fields: ["Title", "Owner", "Recorded at", "SHA-256 fingerprint", "Network", "Contract address", "Transaction", "Block number"],
+    notes: [
+      "Scan to verify directly against the blockchain.",
+      "This certificate proves that the file with the hash above existed at that time.",
+      "A hash does not by itself prove who created the work; keep the exact original file.",
+    ],
+    docTitle: "Sphragis certificate",
+  },
+  id: {
+    heading: "Sertifikat Bukti Waktu",
+    intro: "Dokumen ini menyatakan bahwa file dengan sidik jari di bawah telah dicatat di blockchain publik pada waktu yang tertera.",
+    untitled: "Tanpa judul",
+    fields: ["Judul", "Pemilik", "Dicatat pada", "Sidik jari SHA-256", "Jaringan", "Alamat kontrak", "Transaksi", "Nomor blok"],
+    notes: [
+      "Pindai untuk memeriksa langsung ke blockchain.",
+      "Sertifikat ini membuktikan bahwa file dengan hash di atas sudah ada pada waktu itu.",
+      "Hash saja tidak membuktikan siapa pencipta karya; simpan file asli yang persis sama.",
+    ],
+    docTitle: "Sertifikat Sphragis",
+  },
+} as const;
 
 const INK = rgb(0.086, 0.075, 0.059);
 const MUTED = rgb(0.36, 0.33, 0.29);
@@ -67,7 +96,8 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
   const sansBold = await doc.embedFont(StandardFonts.HelveticaBold);
   const mono = await doc.embedFont(StandardFonts.Courier);
 
-  const title = input.title?.trim() ? input.title.trim() : "Untitled";
+  const T = TEXT[input.lang ?? "en"];
+  const title = input.title?.trim() ? input.title.trim() : T.untitled;
   const w = formatWaktu(input.blockTime);
   const { width, height } = page.getSize();
   const left = 64;
@@ -83,10 +113,10 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
   let y = height - 96;
   page.drawText("SPHRAGIS", { x: left, y, size: 10, font: sansBold, color: SEAL });
   y -= 36;
-  page.drawText("Proof of Time Certificate", { x: left, y, size: 28, font: serif, color: INK });
+  page.drawText(T.heading, { x: left, y, size: 28, font: serif, color: INK });
   y -= 30;
   for (const l of wrap(
-    "This document states that the file with the fingerprint below was recorded on a public blockchain at the time shown.",
+    T.intro,
     sans,
     11,
     right - left - 80
@@ -106,25 +136,22 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
     y -= 10;
   };
 
-  field("Title", title, serif, 16);
-  field("Owner", input.ownerName);
-  field("Recorded at", `${w.utc}  (${w.wib})`);
-  field("SHA-256 fingerprint", input.hash, mono, 10);
-  field("Network", input.chainName);
-  field("Contract address", input.contractAddress, mono, 10);
-  if (input.txHash) field("Transaction", input.txHash, mono, 10);
-  if (input.blockNumber !== null) field("Block number", input.blockNumber.toString());
+  const F = T.fields;
+  field(F[0], title, serif, 16);
+  field(F[1], input.ownerName);
+  field(F[2], `${w.utc}  (${w.wib})`);
+  field(F[3], input.hash, mono, 10);
+  field(F[4], input.chainName);
+  field(F[5], input.contractAddress, mono, 10);
+  if (input.txHash) field(F[6], input.txHash, mono, 10);
+  if (input.blockNumber !== null) field(F[7], input.blockNumber.toString());
 
   // QR ke halaman verifikasi
   const qr = await QRCode.toDataURL(input.verifyUrl, { margin: 1, width: 240, color: { dark: "#16130f", light: "#ffffff" } });
   const png = await doc.embedPng(qr);
   const qrSize = 110;
   page.drawImage(png, { x: left, y: 88, width: qrSize, height: qrSize });
-  const note = [
-    "Scan to verify directly against the blockchain.",
-    "This certificate proves that the file with the hash above existed at that time.",
-    "A hash does not by itself prove who created the work; keep the exact original file.",
-  ];
+  const note = T.notes;
   let ny = 88 + qrSize - 12;
   for (const n of note) {
     for (const l of wrap(n, sans, 9, right - left - qrSize - 20)) {
@@ -140,7 +167,7 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
   } catch {}
   page.drawText(safe(shownUrl), { x: left + qrSize + 20, y: 92, size: 9, font: mono, color: MUTED });
 
-  doc.setTitle(safe(`Sphragis certificate — ${title}`));
+  doc.setTitle(safe(`${T.docTitle} — ${title}`));
   doc.setAuthor("Sphragis");
   doc.setSubject(
     [

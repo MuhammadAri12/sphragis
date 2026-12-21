@@ -15,13 +15,32 @@ export type PostWorkDeps = {
     userId: string;
     hash: Hex32;
     title: string | null;
-  }) => Promise<{ id: string } | { duplicateOf: string; status: WorkStatus } | { quotaFull: true }>;
+  } & WorkMeta) => Promise<{ id: string } | { duplicateOf: string; status: WorkStatus } | { quotaFull: true }>;
   /** Jumlah seluruh karya milik pengguna, semua status (untuk kuota). */
   countWorks: (userId: string) => Promise<number>;
   /** Kembalikan baris yang gagal ke antrean. */
   requeueWork: (id: string) => Promise<void>;
   salt?: string;
 };
+
+export const CATEGORIES = ["design", "writing", "code", "photo", "music", "video", "other"] as const;
+export type Category = (typeof CATEGORIES)[number];
+export type WorkMeta = { description: string | null; category: Category | null; tags: string[] };
+
+/** Rapikan metadata dari form: deskripsi ≤ 1000, kategori dari daftar, tag huruf kecil unik (≤ 10 × 30). */
+export function parseWorkMeta(body: { description?: unknown; category?: unknown; tags?: unknown }): WorkMeta {
+  const d = typeof body.description === "string" ? body.description.trim().slice(0, 1000) : "";
+  const category = CATEGORIES.includes(body.category as Category) ? (body.category as Category) : null;
+  const raw = Array.isArray(body.tags) ? body.tags : typeof body.tags === "string" ? body.tags.split(",") : [];
+  const tags: string[] = [];
+  for (const t of raw) {
+    if (typeof t !== "string") continue;
+    const v = t.trim().toLowerCase().slice(0, 30);
+    if (v && !tags.includes(v)) tags.push(v);
+    if (tags.length === 10) break;
+  }
+  return { description: d || null, category, tags };
+}
 
 /** Setiap karya yang diantrekan memakan gas yang dibayar situs, jadi tiap akun hanya boleh mencatat sejumlah ini. */
 export const ACCOUNT_QUOTA = 2;
@@ -36,7 +55,7 @@ export async function handlePostWork(req: Request, deps: PostWorkDeps): Promise<
   const userId = await deps.getUserId();
   if (!userId) return json({ error: "Please sign in first" }, 401);
 
-  let body: { hash?: unknown; title?: unknown };
+  let body: { hash?: unknown; title?: unknown; description?: unknown; category?: unknown; tags?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -64,7 +83,7 @@ export async function handlePostWork(req: Request, deps: PostWorkDeps): Promise<
     return json({ code: "ALREADY_ON_CHAIN", record, mine: record.ownerRef === ownerRefFor(userId, deps.salt) }, 409);
   }
 
-  const result = await deps.insertWork({ userId, hash, title });
+  const result = await deps.insertWork({ userId, hash, title, ...parseWorkMeta(body) });
   if ("quotaFull" in result) return quotaFull();
   if ("duplicateOf" in result) {
     if (result.status === "failed") {

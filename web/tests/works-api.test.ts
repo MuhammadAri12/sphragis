@@ -42,15 +42,15 @@ describe("POST /api/works", () => {
     const res = await handlePostWork(req({ hash: HASH.toUpperCase().replace("0X", ""), title: "  Logo Kopi  " }), d);
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ id: "w1", status: "pending" });
-    expect(d.insertWork).toHaveBeenCalledWith({ userId: "user-1", hash: HASH, title: "Logo Kopi" });
+    expect(d.insertWork).toHaveBeenCalledWith({ userId: "user-1", hash: HASH, title: "Logo Kopi", description: null, category: null, tags: [] });
   });
 
   it("judul kosong disimpan sebagai null dan dipotong 200 karakter", async () => {
     const d = deps();
     await handlePostWork(req({ hash: HASH, title: "   " }), d);
-    expect(d.insertWork).toHaveBeenLastCalledWith({ userId: "user-1", hash: HASH, title: null });
+    expect(d.insertWork).toHaveBeenLastCalledWith({ userId: "user-1", hash: HASH, title: null, description: null, category: null, tags: [] });
     await handlePostWork(req({ hash: HASH, title: "a".repeat(300) }), d);
-    expect(d.insertWork).toHaveBeenLastCalledWith({ userId: "user-1", hash: HASH, title: "a".repeat(200) });
+    expect(d.insertWork).toHaveBeenLastCalledWith({ userId: "user-1", hash: HASH, title: "a".repeat(200), description: null, category: null, tags: [] });
   });
 
   it("sudah di chain milik pihak lain → 409 ALREADY_ON_CHAIN mine:false, tidak disimpan", async () => {

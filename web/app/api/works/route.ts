@@ -7,14 +7,19 @@ export async function POST(req: Request) {
   return handlePostWork(req, {
     getUserId: async () => (await currentUser())?.id ?? null,
     lookupHash: (hash) => lookupHash(hash),
-    insertWork: async ({ userId, hash, title }) => {
+    insertWork: async ({ userId, hash, title, description, category, tags }) => {
       const db = supabaseAdmin();
-      const { data, error } = await db
+      let { data, error } = await db
         .from("works")
-        .insert({ user_id: userId, hash, title })
+        .insert({ user_id: userId, hash, title, description, category, tags })
         .select("id")
         .single();
-      if (!error) return { id: data.id as string };
+      // Sebelum migrasi 0005 dijalankan, kolom metadata belum ada: simpan tanpa metadata.
+      if (error && /description|category|tags/.test(error.message) && error.code !== "23505") {
+        ({ data, error } = await db.from("works").insert({ user_id: userId, hash, title }).select("id").single());
+      }
+      if (!error && data) return { id: data.id as string };
+      if (!error) throw new Error("insert returned no row");
       // Trigger works_account_quota (migrasi 0003) menolak baris ke-3 dengan pesan ini.
       if (error.message.includes("ACCOUNT_QUOTA")) return { quotaFull: true as const };
       if (error.code === "23505") {
@@ -26,7 +31,7 @@ export async function POST(req: Request) {
           .single();
         return { duplicateOf: (existing?.id as string) ?? "", status: (existing?.status as WorkStatus) ?? "pending" };
       }
-      throw new Error(error.message);
+      throw new Error(error?.message ?? "insert failed");
     },
     countWorks: async (userId) => {
       const { count, error } = await supabaseAdmin()

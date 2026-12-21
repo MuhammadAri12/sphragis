@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { buildCertificate, certificateOwnerName } from "@/lib/certificate";
 import { chain, explorerTxUrl } from "@/lib/chain";
 import { KARYA_REGISTRY } from "@/lib/contract.generated";
@@ -10,6 +10,9 @@ import { formatWaktu, sentLabel, shortHash } from "@/lib/format";
 import type { Hex32 } from "@/lib/hash";
 import type { WorkStatus } from "@/lib/works";
 import { downloadPdf } from "@/lib/download";
+import { worksCsv } from "@/lib/csv";
+import { CATEGORIES, type Category } from "@/lib/works";
+import { CATEGORY_LABEL } from "@/app/record/AccountRegister";
 import { CertificateImage } from "./CertificateImage";
 
 export type WorkView = {
@@ -21,6 +24,21 @@ export type WorkView = {
   block_number: number | null;
   block_time: string | null;
   created_at: string;
+  description?: string | null;
+  category?: Category | null;
+  tags?: string[] | null;
+};
+
+type Sort = "new" | "old" | "title";
+const LANG_KEY = "sphragis:cert-lang";
+const langListeners = new Set<() => void>();
+const langStore = {
+  subscribe: (fn: () => void) => (langListeners.add(fn), () => langListeners.delete(fn)),
+  get: (): "en" | "id" => (localStorage.getItem(LANG_KEY) === "id" ? "id" : "en"),
+  set: (v: "en" | "id") => {
+    localStorage.setItem(LANG_KEY, v);
+    langListeners.forEach((fn) => fn());
+  },
 };
 
 const LABEL: Record<WorkStatus, string> = {
@@ -54,8 +72,42 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  const [q, setQ] = useState("");
+  const [fStatus, setFStatus] = useState("");
+  const [fCat, setFCat] = useState("");
+  const [sort, setSort] = useState<Sort>("new");
+  const lang = useSyncExternalStore(langStore.subscribe, langStore.get, () => "en" as const);
+  const setLang = langStore.set;
+
+  const shown = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    const list = works.filter((w) => {
+      const st = w.status === "submitting" ? "pending" : w.status;
+      if (fStatus && st !== fStatus) return false;
+      if (fCat && w.category !== fCat) return false;
+      if (!needle) return true;
+      return [w.title, w.description, w.hash, ...(w.tags ?? [])].some((v) => v?.toLowerCase().includes(needle));
+    });
+    const time = (w: WorkView) => new Date(w.block_time ?? w.created_at).getTime();
+    return list.sort((a, b) =>
+      sort === "title" ? (a.title ?? "").localeCompare(b.title ?? "") : sort === "old" ? time(a) - time(b) : time(b) - time(a)
+    );
+  }, [works, q, fStatus, fCat, sort]);
+
+  function exportCsv() {
+    const blob = new Blob([worksCsv(shown.map((w) => ({ ...w, category: w.category ?? null, tags: w.tags ?? [], description: w.description ?? null })))], {
+      type: "text/csv;charset=utf-8",
+    });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `sphragis-works-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
   const certificateBytes = (w: WorkView) =>
     buildCertificate({
+        lang,
         ownerName,
         title: w.title,
         hash: w.hash,
@@ -135,16 +187,71 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
         <span id="certname-hint" className="hint">
           Leave empty to use your masked email. Saved in this browser only.
         </span>
+        <label htmlFor="certlang">Certificate language</label>
+        <select id="certlang" value={lang} onChange={(e) => setLang(e.target.value as "en" | "id")}>
+          <option value="en">English</option>
+          <option value="id">Bahasa Indonesia</option>
+        </select>
       </div>
 
+      <div className="works-filters" role="search" aria-label="Filter your works">
+        <div className="wf-search">
+          <label htmlFor="wq">Search</label>
+          <input id="wq" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Title, tag, description or hash" />
+        </div>
+        <div>
+          <label htmlFor="wst">Status</label>
+          <select id="wst" value={fStatus} onChange={(e) => setFStatus(e.target.value)}>
+            <option value="">All</option>
+            <option value="anchored">Recorded</option>
+            <option value="pending">Queued</option>
+            <option value="duplicate">Recorded by someone else</option>
+            <option value="failed">Failed</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="wcat">Category</label>
+          <select id="wcat" value={fCat} onChange={(e) => setFCat(e.target.value)}>
+            <option value="">All</option>
+            {CATEGORIES.map((c) => (
+              <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="wsort">Sort</label>
+          <select id="wsort" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+            <option value="title">Title A–Z</option>
+          </select>
+        </div>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={exportCsv} disabled={shown.length === 0}>
+          Export CSV
+        </button>
+      </div>
+      <p className="works-count" aria-live="polite">
+        Showing {shown.length} of {works.length} {works.length === 1 ? "work" : "works"}
+      </p>
+      {shown.length === 0 && <p className="empty">No works match these filters.</p>}
+
       <ul className="works" aria-label="Your works">
-        {works.map((w) => {
+        {shown.map((w) => {
           const tx = w.tx_hash ? explorerTxUrl(w.tx_hash) : null;
           const status = w.status === "submitting" ? "pending" : w.status;
           return (
             <li key={w.id} className="work">
               <div>
+                {w.category && <span className="work-cat">{CATEGORY_LABEL[w.category]}</span>}
                 <h3 className="work-title">{w.title ?? <span className="untitled">Untitled</span>}</h3>
+                {w.description && <p className="work-desc">{w.description}</p>}
+                {!!w.tags?.length && (
+                  <div className="work-tags">
+                    {w.tags.map((t) => (
+                      <span key={t} className="work-tag">#{t}</span>
+                    ))}
+                  </div>
+                )}
                 <div className="work-meta">
                   <span>{w.block_time ? formatWaktu(new Date(w.block_time).getTime() / 1000).utc : sentLabel(w.created_at)}</span>
                   <button
@@ -168,6 +275,7 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
                   </a>
                 )}
                 {w.status === "duplicate" && <Link href={`/verify?hash=${w.hash}`}>View record</Link>}
+                {w.status === "anchored" && <Link href={`/w/${w.hash}`}>Public link &amp; badge</Link>}
               </div>
               <div className="work-action">
                 <button className="btn btn-ghost btn-sm" disabled={busy === w.id} onClick={() => openPreview(w)}>

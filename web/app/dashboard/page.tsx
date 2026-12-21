@@ -22,11 +22,17 @@ async function Works() {
     );
   }
   const db = await supabaseServer();
-  const { data, error } = await db
+  const COLS = "id,title,hash,status,tx_hash,block_number,block_time,created_at";
+  let res = await db
     .from("works")
-    .select("id,title,hash,status,tx_hash,block_number,block_time,created_at")
+    .select(`${COLS},description,category,tags`)
     .is("hidden_at", null)
     .order("created_at", { ascending: false });
+  // Sebelum migrasi 0005: kolom metadata belum ada.
+  if (res.error && /description|category|tags/.test(res.error.message)) {
+    res = (await db.from("works").select(COLS).is("hidden_at", null).order("created_at", { ascending: false })) as unknown as typeof res;
+  }
+  const { data, error } = res;
   // Karya tercatat yang disembunyikan tetap memakai jatah.
   const { count } = await db.from("works").select("id", { count: "exact", head: true });
   if (error)
