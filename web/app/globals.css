@@ -1688,3 +1688,168 @@ main:has(> .closing) {
     animation: none !important;
   }
 }
+
+/* ---------- Halaman masuk ---------- */
+.assurances {
+  display: grid;
+  gap: var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .assurances {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.assurances li {
+  position: relative;
+  padding: var(--s4) var(--s4) var(--s4) calc(var(--s4) + 18px);
+  border-left: 3px solid var(--seal);
+  background: var(--wax);
+  color: var(--ink-2);
+  font-size: 0.925rem;
+  line-height: 1.55;
+}
+
+.assurances li::before {
+  content: "";
+  position: absolute;
+  left: var(--s4);
+  top: calc(var(--s4) + 0.45em);
+  width: 7px;
+  height: 7px;
+  background: var(--seal);
+  transform: rotate(45deg);
+}
+
+.assurances strong {
+  display: block;
+  color: var(--ink);
+}
+
+/* Contoh email: kartu kertas dengan sudut kanan atas terpotong. */
+.mail-card {
+  margin: 0;
+  padding: var(--s5);
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+  box-shadow: 8px 8px 0 -1px var(--line);
+}
+
+.mail-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding-bottom: var(--s4);
+  margin-bottom: var(--s4);
+  border-bottom: 1px dashed var(--line);
+}
+
+.mail-mark {
+  color: var(--seal);
+  flex: none;
+}
+
+.mail-from,
+.mail-subject {
+  display: block;
+}
+
+.mail-from {
+  font-size: 0.8rem;
+  color: var(--ink-3);
+}
+
+.mail-subject {
+  font-weight: 600;
+}
+
+.mail-body {
+  margin: 0 0 var(--s3);
+  font-size: 0.925rem;
+  color: var(--ink-2);
+}
+
+.mail-button {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.mail-note {
+  margin-top: var(--s4);
+  font-size: 0.8rem;
+  color: var(--ink-3);
+}
+
+/* Alur masuk: garis vertikal dengan penanda wajik bernomor. */
+.flow {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow li {
+  position: relative;
+  padding: 0 0 var(--s5) 44px;
+}
+
+.flow li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 30px;
+  bottom: 4px;
+  width: 1px;
+  background: var(--line);
+}
+
+.flow-num {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  color: var(--seal);
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.flow-num::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1.5px solid var(--seal);
+  background: var(--paper);
+  transform: rotate(45deg);
+  z-index: -1;
+}
+
+.flow-num {
+  z-index: 0;
+}
+
+.flow h3 {
+  margin: 0 0 2px;
+  font-size: 1rem;
+}
+
+.flow p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+
+.mail-card + .flow {
+  margin-top: var(--s6);
+}
