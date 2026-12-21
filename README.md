@@ -96,3 +96,16 @@ Ulangi langkah 2 dengan `npm run deploy:base` dan wallet mainnet yang berisi sed
 ## Logo
 
 Master logo, ikon, warna, dan aturan pakai ada di [`brand/`](brand/README.md).
+
+## Keamanan repo
+
+Repo ini punya penjaga rahasia di `.githooks/`. Penjaga ini menolak commit atau push yang membawa file `.env`, kunci
+privat, kunci Supabase `service_role`/`sb_secret_`, token GitHub, atau baris seperti `PRIVATE_KEY=...`. Aktifkan
+sekali setelah clone:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+Simpan semua nilai rahasia di `web/.env.local` dan `contracts/.env` (keduanya diabaikan git). Dependabot aktif di
+GitHub untuk memberi tahu paket yang punya celah keamanan.

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Periksa setiap commit yang akan dikirim, bukan hanya yang terakhir.
+zero=0000000000000000000000000000000000000000
+while read local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  if [ "$remote_sha" = "$zero" ]; then
+    base=$(git rev-list --max-parents=0 "$local_sha" | tail -1)
+    range="$(git hash-object -t tree /dev/null)..$local_sha"
+  else
+    range="$remote_sha..$local_sha"
+  fi
+  sh "$(git rev-parse --show-toplevel)/.githooks/check-secrets.sh" range "$range" || exit 1
+done
+exit 0
