@@ -1398,6 +1398,25 @@ main:has(> .closing) {
 }
 
 /* ---------- Karyaku ---------- */
+.account-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3) var(--s4);
+  margin-bottom: var(--s6);
+  padding: var(--s3) var(--s4);
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+
+.account-bar strong {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
 .works-toolbar {
   max-width: 420px;
   margin-bottom: var(--s6);

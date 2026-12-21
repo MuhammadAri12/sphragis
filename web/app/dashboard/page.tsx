@@ -30,7 +30,21 @@ async function Works() {
         <p>Gagal memuat karya: {error.message}</p>
       </div>
     );
-  return <WorksTable works={(data ?? []) as WorkView[]} email={user.email} />;
+  return (
+    <>
+      <div className="account-bar">
+        <span>
+          Masuk sebagai <strong>{user.email ?? "akun tanpa email"}</strong>
+        </span>
+        <form action="/auth/logout" method="post">
+          <button type="submit" className="btn btn-ghost btn-sm">
+            Keluar
+          </button>
+        </form>
+      </div>
+      <WorksTable works={(data ?? []) as WorkView[]} email={user.email} />
+    </>
+  );
 }
 
 export default function DashboardPage() {
