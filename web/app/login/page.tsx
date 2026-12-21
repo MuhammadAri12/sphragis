@@ -1,19 +1,12 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { supabaseConfigured } from "@/lib/supabase/config";
 import { LoginForm } from "./LoginForm";
 import { NotConfigured } from "@/components/NotConfigured";
-import { safeNextPath } from "@/lib/redirect";
 
 export const metadata: Metadata = { title: "Sign in — Sphragis" };
 
-async function Form({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
-  const sp = await searchParams;
-  const next = safeNextPath(typeof sp.next === "string" ? sp.next : null);
-  return <LoginForm next={next} failed={sp.failed === "1"} />;
-}
-
-export default function LoginPage(props: PageProps<"/login">) {
+// Form dirender langsung di shell statis; parameter URL dibaca di browser agar kotaknya tidak kosong saat dimuat.
+export default function LoginPage() {
   return (
     <div className="container">
       <div className="narrow" style={{ marginInline: "auto" }}>
@@ -23,9 +16,7 @@ export default function LoginPage(props: PageProps<"/login">) {
         </p>
         <div className="sheet">
           {supabaseConfigured() ? (
-            <Suspense fallback={null}>
-              <Form searchParams={props.searchParams} />
-            </Suspense>
+            <LoginForm />
           ) : (
             <NotConfigured />
           )}
