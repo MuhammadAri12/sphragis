@@ -13,18 +13,34 @@ type State =
   | { kind: "missing"; hash: Hex32 }
   | { kind: "error"; message: string };
 
+/** Baca chain lalu kembalikan status hasil (tanpa menyentuh state React). */
+async function resolveHash(hash: Hex32): Promise<State> {
+  try {
+    const record = await lookupHash(hash);
+    return record ? { kind: "found", record } : { kind: "missing", hash };
+  } catch {
+    return { kind: "error", message: "Tidak bisa terhubung ke blockchain. Coba lagi sebentar lagi." };
+  }
+}
+
+/** Hash dari URL: valid → langsung "checking", tidak valid → pesan error. */
+function parseInitial(initialHash?: string): { state: State; hash: Hex32 | null } {
+  if (!initialHash) return { state: { kind: "idle" }, hash: null };
+  try {
+    return { state: { kind: "checking" }, hash: normalizeHash(initialHash) };
+  } catch (e) {
+    return { state: { kind: "error", message: (e as Error).message }, hash: null };
+  }
+}
+
 export function VerifyPanel({ initialHash }: { initialHash?: string }) {
-  const [state, setState] = useState<State>({ kind: "idle" });
+  const [initial] = useState(() => parseInitial(initialHash));
+  const [state, setState] = useState<State>(initial.state);
   const [pasted, setPasted] = useState(initialHash ?? "");
 
   async function check(hash: Hex32) {
     setState({ kind: "checking" });
-    try {
-      const record = await lookupHash(hash);
-      setState(record ? { kind: "found", record } : { kind: "missing", hash });
-    } catch {
-      setState({ kind: "error", message: "Tidak bisa terhubung ke blockchain. Coba lagi sebentar lagi." });
-    }
+    setState(await resolveHash(hash));
   }
 
   function checkPasted() {
@@ -36,9 +52,13 @@ export function VerifyPanel({ initialHash }: { initialHash?: string }) {
   }
 
   useEffect(() => {
-    if (initialHash) checkPasted();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (!initial.hash) return;
+    let alive = true;
+    resolveHash(initial.hash).then((s) => alive && setState(s));
+    return () => {
+      alive = false;
+    };
+  }, [initial.hash]);
 
   return (
     <div className="stack">
