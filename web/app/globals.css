@@ -1853,3 +1853,302 @@ main:has(> .closing) {
 .mail-card + .flow {
   margin-top: var(--s6);
 }
+
+/* =====================================================================
+   Animasi. Satu bahasa gerak: kertas yang naik pelan, lalu cap segel
+   yang "dipukulkan". Semua dimatikan oleh prefers-reduced-motion di atas.
+   ===================================================================== */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.9) rotate(-28deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translate(14px, 18px) rotate(1.2deg);
+    box-shadow: 0 0 0 var(--paper-2);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- Masuk halaman: judul, paragraf, tombol naik berurutan --- */
+.hero > div:first-child > *,
+.page-head > * {
+  animation: rise 0.7s var(--ease) both;
+}
+
+.hero > div:first-child > :nth-child(2),
+.page-head > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.hero > div:first-child > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.hero > div:first-child > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+.hero > div:first-child > :nth-child(5) {
+  animation-delay: 0.32s;
+}
+
+.split > * {
+  animation: rise 0.7s var(--ease) 0.15s both;
+}
+
+.split > aside {
+  animation-delay: 0.25s;
+}
+
+/* Kartu demo diletakkan seperti lembar kertas, lalu segelnya dicap. */
+.demo {
+  animation: sheet-in 0.8s var(--ease) 0.2s both;
+}
+
+.demo-stamp {
+  animation: stamp 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) 0.85s both;
+}
+
+/* --- Muncul saat di-scroll (browser yang mendukung animation-timeline) --- */
+@supports (animation-timeline: view()) {
+  .section-head,
+  .steps li,
+  .people li,
+  .trail li,
+  .cert-copy,
+  .faq details,
+  .honest > *,
+  .closing-inner > * {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 5% entry 45%;
+  }
+
+  .cert {
+    animation: sheet-in linear both;
+    animation-timeline: view();
+    animation-range: entry 5% entry 50%;
+  }
+
+  .cert-mark,
+  .closing-mark {
+    animation: stamp linear both;
+    animation-timeline: view();
+    animation-range: entry 35% entry 75%;
+  }
+}
+
+/* --- Interaksi --- */
+.btn {
+  transition:
+    background 0.15s var(--ease),
+    color 0.15s var(--ease),
+    transform 0.15s var(--ease);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.people li,
+.steps li {
+  transition: transform 0.25s var(--ease);
+}
+
+.people li:hover {
+  transform: translateY(-4px);
+}
+
+.file-tag {
+  transition:
+    background 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+
+.people li:hover .file-tag {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.mail-card {
+  transition: transform 0.3s var(--ease);
+}
+
+.mail-card:hover {
+  transform: rotate(-1deg) translateY(-3px);
+}
+
+.mail-card .mail-mark {
+  animation: stamp 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) 0.7s both;
+}
+
+.flow li {
+  animation: rise 0.6s var(--ease) both;
+}
+
+.flow li:nth-child(1) {
+  animation-delay: 0.45s;
+}
+
+.flow li:nth-child(2) {
+  animation-delay: 0.6s;
+}
+
+.flow li:nth-child(3) {
+  animation-delay: 0.75s;
+}
+
+/* Hasil pemeriksaan, pesan error, dan jawaban FAQ turun pelan saat muncul. */
+.result,
+.faq details[open] p {
+  animation: drop 0.35s var(--ease) both;
+}
+
+/* Garis bawah menu aktif tumbuh dari tengah. */
+@media (min-width: 760px) {
+  .nav a::after {
+    content: "";
+    position: absolute;
+    left: var(--s3);
+    right: var(--s3);
+    bottom: -12px;
+    height: 4px;
+    background: var(--seal);
+    transform: scaleX(0);
+    transition: transform 0.25s var(--ease);
+  }
+
+  .nav a:hover::after,
+  .nav a[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+
+  .nav a:hover:not([aria-current="page"])::after {
+    background: var(--line);
+  }
+}
+
+/* Panel burger meluncur turun, tautannya menyusul satu per satu. */
+@media (max-width: 759px) {
+  .nav[data-open="true"] {
+    animation: drop 0.22s var(--ease) both;
+  }
+
+  .nav[data-open="true"] a {
+    animation: rise 0.35s var(--ease) both;
+  }
+
+  .nav[data-open="true"] a:nth-child(2) {
+    animation-delay: 0.04s;
+  }
+
+  .nav[data-open="true"] a:nth-child(3) {
+    animation-delay: 0.08s;
+  }
+
+  .nav[data-open="true"] a:nth-child(4) {
+    animation-delay: 0.12s;
+  }
+}
+
+/* Cap yang belum "dipukulkan" berukuran 1.9x; jangan sampai membuat halaman bisa digeser ke samping. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Kolom form masuk: jarak seragam antar blok (bukan .stack, karena .assurances menimpa marginnya). */
+.login-main {
+  display: grid;
+  gap: var(--s5);
+  align-content: start;
+}
+
+.assurances li {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--seal);
+}
+
+.login-alt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  margin: 0;
+  padding-top: var(--s4);
+  border-top: 1px dashed var(--line);
+  font-size: 0.925rem;
+  color: var(--ink-3);
+}
+
+.login-alt a {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Kuota akun di dasbor: dua wajik, terisi merah untuk karya yang sudah dipakai. */
+.quota {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.quota-pip {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--seal);
+  transform: rotate(45deg);
+}
+
+.quota-pip[data-used="true"] {
+  background: var(--seal);
+}
+
+.quota-pip:last-of-type {
+  margin-right: 4px;
+}

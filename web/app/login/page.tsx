@@ -23,7 +23,7 @@ export default function LoginPage() {
       </header>
 
       <div className="split">
-        <section aria-label="Sign-in form" className="stack">
+        <section aria-label="Sign-in form" className="login-main">
           <div className="sheet">{supabaseConfigured() ? <LoginForm /> : <NotConfigured />}</div>
 
           <ul className="assurances">
@@ -35,8 +35,8 @@ export default function LoginPage() {
             </li>
           </ul>
 
-          <p className="muted small" style={{ margin: 0 }}>
-            Rather not make an account? <Link href="/record">Record with your own wallet</Link> instead.
+          <p className="login-alt">
+            <span>Rather not make an account?</span> <Link href="/record">Record with your own wallet</Link>
           </p>
         </section>
 

@@ -15,7 +15,7 @@ async function Panel() {
     return (
       <div className="sheet stack">
         <p className="sheet-title">Sign in first</p>
-        <p style={{ margin: 0 }}>Sign in with your email to record a work. No wallet or crypto needed.</p>
+        <p style={{ margin: 0 }}>Sign in with your email to record a work. No wallet or crypto needed. Each account can record up to 2 works.</p>
         <Link href="/login?next=/record" className="btn">
           Sign in with email
         </Link>

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { ACCOUNT_QUOTA } from "@/lib/works";
 import type { Metadata } from "next";
 import { NotConfigured } from "@/components/NotConfigured";
 import { supabaseConfigured } from "@/lib/supabase/config";
@@ -30,11 +31,18 @@ async function Works() {
         <p>Could not load your works: {error.message}</p>
       </div>
     );
+  const used = Math.min(data?.length ?? 0, ACCOUNT_QUOTA);
   return (
     <>
       <div className="account-bar">
         <span>
           Signed in as <strong>{user.email ?? "an account without email"}</strong>
+        </span>
+        <span className="quota" aria-label={`${used} of ${ACCOUNT_QUOTA} works used`}>
+          {Array.from({ length: ACCOUNT_QUOTA }, (_, i) => (
+            <span key={i} className="quota-pip" data-used={i < used} aria-hidden />
+          ))}
+          {used} of {ACCOUNT_QUOTA} works used
         </span>
         <form action="/auth/logout" method="post">
           <button type="submit" className="btn btn-ghost btn-sm">

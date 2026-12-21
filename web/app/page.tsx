@@ -59,7 +59,7 @@ const faq = [
   },
   {
     q: "How much does it cost?",
-    a: "It is free with an email account; we pay the network fee. If you use your own wallet, you pay the network fee yourself.",
+    a: "It is free with an email account, for up to 2 works per account; we pay the network fee. If you use your own wallet, there is no limit and you pay the network fee yourself.",
   },
   {
     q: "What happens if Sphragis shuts down?",
@@ -104,7 +104,7 @@ export default async function Home() {
                 Verify a file
               </Link>
             </div>
-            <p className="hero-note">Free with an email account. No wallet, no crypto.</p>
+            <p className="hero-note">Free with an email account, up to 2 works. No wallet, no crypto.</p>
           </div>
           <HashDemo />
         </section>

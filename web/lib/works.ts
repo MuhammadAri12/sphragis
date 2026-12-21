@@ -7,23 +7,29 @@ export type WorkStatus = "pending" | "submitting" | "anchored" | "duplicate" | "
 export type PostWorkDeps = {
   getUserId: () => Promise<string | null>;
   lookupHash: (hash: Hex32) => Promise<ChainRecord | null>;
-  /** Simpan ke antrean; kembalikan duplicateOf bila pengguna sudah punya baris dengan hash yang sama. */
+  /**
+   * Simpan ke antrean; kembalikan duplicateOf bila pengguna sudah punya baris dengan hash yang sama,
+   * atau quotaFull bila database menolak karena kuota akun sudah habis.
+   */
   insertWork: (w: {
     userId: string;
     hash: Hex32;
     title: string | null;
-  }) => Promise<{ id: string } | { duplicateOf: string; status: WorkStatus }>;
-  /** Jumlah karya pengguna dalam 24 jam terakhir (untuk kuota). */
-  countRecent: (userId: string) => Promise<number>;
+  }) => Promise<{ id: string } | { duplicateOf: string; status: WorkStatus } | { quotaFull: true }>;
+  /** Jumlah seluruh karya milik pengguna, semua status (untuk kuota). */
+  countWorks: (userId: string) => Promise<number>;
   /** Kembalikan baris yang gagal ke antrean. */
   requeueWork: (id: string) => Promise<void>;
   salt?: string;
 };
 
-/** Setiap karya yang diantrekan memakan gas yang dibayar situs, jadi dibatasi per pengguna. */
-export const DAILY_QUOTA = 50;
+/** Setiap karya yang diantrekan memakan gas yang dibayar situs, jadi tiap akun hanya boleh mencatat sejumlah ini. */
+export const ACCOUNT_QUOTA = 2;
 
 const json = (body: unknown, status: number) => Response.json(body, { status });
+
+const quotaFull = () =>
+  json({ error: `Each account can record up to ${ACCOUNT_QUOTA} works. You have used both.` }, 429);
 
 /** Logika POST /api/works, terpisah dari Supabase agar bisa dites. */
 export async function handlePostWork(req: Request, deps: PostWorkDeps): Promise<Response> {
@@ -46,9 +52,7 @@ export async function handlePostWork(req: Request, deps: PostWorkDeps): Promise<
   const rawTitle = typeof body.title === "string" ? body.title.trim() : "";
   const title = rawTitle ? rawTitle.slice(0, 200) : null;
 
-  if ((await deps.countRecent(userId)) >= DAILY_QUOTA) {
-    return json({ error: `You have reached the limit of ${DAILY_QUOTA} works per 24 hours. Try again tomorrow.` }, 429);
-  }
+  if ((await deps.countWorks(userId)) >= ACCOUNT_QUOTA) return quotaFull();
 
   let record: ChainRecord | null;
   try {
@@ -61,6 +65,7 @@ export async function handlePostWork(req: Request, deps: PostWorkDeps): Promise<
   }
 
   const result = await deps.insertWork({ userId, hash, title });
+  if ("quotaFull" in result) return quotaFull();
   if ("duplicateOf" in result) {
     if (result.status === "failed") {
       await deps.requeueWork(result.duplicateOf);

@@ -48,7 +48,7 @@ the web app reads it.
 2. *Authentication → Sign In / Providers*: enable **Email** (magic link).
 3. *Authentication → URL Configuration*: set the Site URL to your domain and add `https://<your-domain>/auth/callback`
    to the redirect URLs (keep `http://localhost:3000/auth/callback` for local work).
-4. *SQL Editor*: run `web/supabase/migrations/0001_works.sql`, then `0002_claim_batch.sql`.
+4. *SQL Editor*: run `web/supabase/migrations/0001_works.sql`, then `0002_claim_batch.sql`, then `0003_account_quota.sql`.
 5. *Project Settings → API*: copy the project URL, the publishable key, and the secret (service role) key.
 
 ### Custom SMTP — required before going public

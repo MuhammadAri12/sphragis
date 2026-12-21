@@ -58,7 +58,7 @@ Next.js 16 App Router with Cache Components. Pages:
 | `/dashboard` | The signed-in user's works, statuses, and certificate downloads |
 | `/login` | Email magic-link sign-in |
 | `/auth/callback`, `/auth/logout` | Session exchange and sign-out (POST, same-origin only) |
-| `/api/works` | Queue a fingerprint (signed-in users, 50 per 24 hours) |
+| `/api/works` | Queue a fingerprint (signed-in users, up to 2 works per account) |
 | `/api/cron/anchor` | Run the relayer (requires `Authorization: Bearer <CRON_SECRET>`) |
 
 The old Indonesian paths `/catat` and `/verifikasi` redirect permanently to `/record` and `/verify`, so certificates

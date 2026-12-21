@@ -10,7 +10,7 @@ function deps(over: Partial<PostWorkDeps> = {}): PostWorkDeps {
     getUserId: async () => "user-1",
     lookupHash: async () => null,
     insertWork: vi.fn(async () => ({ id: "w1" })),
-    countRecent: async () => 0,
+    countWorks: async () => 0,
     requeueWork: vi.fn(async () => {}),
     salt: SALT,
     ...over,
@@ -90,11 +90,25 @@ describe("POST /api/works", () => {
     expect(d.requeueWork).toHaveBeenCalledWith("w0");
   });
 
-  it("melewati kuota 50 karya per 24 jam → 429, tidak disimpan", async () => {
-    const d = deps({ countRecent: async () => 50 });
+  it("karya kedua masih diterima (akun baru punya 1 karya)", async () => {
+    const d = deps({ countWorks: async () => 1 });
+    const res = await handlePostWork(req({ hash: HASH }), d);
+    expect(res.status).toBe(201);
+    expect(d.insertWork).toHaveBeenCalled();
+  });
+
+  it("database menolak karena kuota penuh (dua unggahan bersamaan) → 429", async () => {
+    const d = deps({ countWorks: async () => 1, insertWork: vi.fn(async () => ({ quotaFull: true as const })) });
     const res = await handlePostWork(req({ hash: HASH }), d);
     expect(res.status).toBe(429);
-    expect((await res.json()).error).toBe("You have reached the limit of 50 works per 24 hours. Try again tomorrow.");
+    expect((await res.json()).error).toBe("Each account can record up to 2 works. You have used both.");
+  });
+
+  it("akun yang sudah punya 2 karya ditolak → 429, tidak disimpan", async () => {
+    const d = deps({ countWorks: async () => 2 });
+    const res = await handlePostWork(req({ hash: HASH }), d);
+    expect(res.status).toBe(429);
+    expect((await res.json()).error).toBe("Each account can record up to 2 works. You have used both.");
     expect(d.insertWork).not.toHaveBeenCalled();
   });
 

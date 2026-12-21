@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const LINKS = [
+  { href: "/", label: "Home" },
   { href: "/record", label: "Record" },
   { href: "/verify", label: "Verify" },
   { href: "/dashboard", label: "My works" },
@@ -40,7 +41,7 @@ export function SiteNav() {
           <Link
             key={l.href}
             href={l.href}
-            aria-current={path.startsWith(l.href) ? "page" : undefined}
+            aria-current={(l.href === "/" ? path === "/" : path.startsWith(l.href)) ? "page" : undefined}
             onClick={() => setOpenOn(null)}
           >
             {l.label}

@@ -15,6 +15,8 @@ export async function POST(req: Request) {
         .select("id")
         .single();
       if (!error) return { id: data.id as string };
+      // Trigger works_account_quota (migrasi 0003) menolak baris ke-3 dengan pesan ini.
+      if (error.message.includes("ACCOUNT_QUOTA")) return { quotaFull: true as const };
       if (error.code === "23505") {
         const { data: existing } = await db
           .from("works")
@@ -26,13 +28,11 @@ export async function POST(req: Request) {
       }
       throw new Error(error.message);
     },
-    countRecent: async (userId) => {
-      const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    countWorks: async (userId) => {
       const { count, error } = await supabaseAdmin()
         .from("works")
         .select("id", { count: "exact", head: true })
-        .eq("user_id", userId)
-        .gte("created_at", since);
+        .eq("user_id", userId);
       if (error) throw new Error(error.message);
       return count ?? 0;
     },

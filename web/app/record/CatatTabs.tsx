@@ -9,7 +9,7 @@ export function CatatTabs({ account, wallet }: { account: ReactNode; wallet: Rea
       <div className="segmented" role="tablist" aria-label="How to record">
         <button role="tab" id="tab-account" aria-controls="panel-account" aria-selected={tab === "account"} onClick={() => setTab("account")}>
           <span>With an account</span>
-          <small>Free, just an email</small>
+          <small>Free, up to 2 works</small>
         </button>
         <button role="tab" id="tab-wallet" aria-controls="panel-wallet" aria-selected={tab === "wallet"} onClick={() => setTab("wallet")}>
           <span>With a wallet</span>
