@@ -7,7 +7,7 @@ import { AccountRegister } from "./AccountRegister";
 import { CatatTabs } from "./CatatTabs";
 import { WalletRegister } from "./WalletRegister";
 
-export const metadata: Metadata = { title: "Catat karya — Notaris Karya" };
+export const metadata: Metadata = { title: "Catat karya — Sphragis" };
 
 async function Panel() {
   const user = await currentUser();

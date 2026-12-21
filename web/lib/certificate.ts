@@ -20,6 +20,10 @@ const INK = rgb(0.086, 0.075, 0.059);
 const MUTED = rgb(0.36, 0.33, 0.29);
 const SEAL = rgb(0.7, 0.15, 0.12);
 const LINE = rgb(0.85, 0.82, 0.76);
+const SPHRAGIS_PATHS = [
+  "M205.82 65.2A100 100 0 1 0 205.82 190.8L174.39 159.36A56 56 0 1 1 174.39 96.64Z",
+  "M206 82L252 128L206 174L160 128Z",
+];
 
 /** Font standar PDF hanya mendukung WinAnsi; karakter lain diganti "?" agar PDF tetap terbentuk. */
 const safe = (s: string) => s.replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026]/gu, "?");
@@ -51,7 +55,7 @@ export function certificateOwnerName(displayName: string | null | undefined, ema
     const visible = Math.min(2, Math.max(1, local.length - 1));
     return `${local.slice(0, visible)}${"*".repeat(Math.max(1, local.length - visible))}@${domain}`;
   }
-  return "Pengguna Notaris Karya";
+  return "Pengguna Sphragis";
 }
 
 /** Sertifikat bukti waktu (PDF A4, satu halaman). */
@@ -70,11 +74,14 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
   const right = width - 64;
 
   page.drawRectangle({ x: 28, y: 28, width: width - 56, height: height - 56, borderColor: LINE, borderWidth: 1 });
-  page.drawCircle({ x: right - 30, y: height - 100, size: 30, color: SEAL });
-  page.drawCircle({ x: right - 30, y: height - 100, size: 24, borderColor: rgb(1, 0.97, 0.95), borderWidth: 1 });
+  // Simbol Sphragis (cincin stempel + permata), geometri dari brand/src/build_logo.py, viewBox 256.
+  const markScale = 64 / 224;
+  const markX = right - 64 - 28 * markScale;
+  const markY = height - 68 + 28 * markScale;
+  for (const d of SPHRAGIS_PATHS) page.drawSvgPath(d, { x: markX, y: markY, scale: markScale, color: SEAL });
 
   let y = height - 96;
-  page.drawText("NOTARIS KARYA", { x: left, y, size: 10, font: sansBold, color: SEAL });
+  page.drawText("SPHRAGIS", { x: left, y, size: 10, font: sansBold, color: SEAL });
   y -= 36;
   page.drawText("Sertifikat Bukti Waktu", { x: left, y, size: 28, font: serif, color: INK });
   y -= 30;
@@ -133,8 +140,8 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
   } catch {}
   page.drawText(safe(shownUrl), { x: left + qrSize + 20, y: 92, size: 9, font: mono, color: MUTED });
 
-  doc.setTitle(safe(`Sertifikat Notaris Karya — ${title}`));
-  doc.setAuthor("Notaris Karya");
+  doc.setTitle(safe(`Sertifikat Sphragis — ${title}`));
+  doc.setAuthor("Sphragis");
   doc.setSubject(
     [
       `hash=${input.hash}`,

@@ -24,7 +24,7 @@ export default function Home() {
     <div className="container">
       <section style={{ padding: "24px 0 56px", maxWidth: 760 }}>
         <p className="small" style={{ color: "var(--seal)", fontWeight: 600, letterSpacing: "0.06em", marginBottom: 12 }}>
-          NOTARIS KARYA
+          SPHRAGIS · SEGEL PENGARANG
         </p>
         <h1>Bukti bahwa karyamu ada lebih dulu.</h1>
         <p className="muted" style={{ fontSize: "1.15rem", maxWidth: 620 }}>
@@ -59,7 +59,7 @@ export default function Home() {
         <div>
           <h2>Jujur soal batasannya</h2>
           <p className="muted">
-            Notaris Karya adalah <strong>pelengkap</strong>, bukan pengganti, pencatatan ciptaan di DJKI. Hak cipta di
+            Sphragis adalah <strong>pelengkap</strong>, bukan pengganti, pencatatan ciptaan di DJKI. Hak cipta di
             Indonesia lahir otomatis saat karya diwujudkan (UU No. 28 Tahun 2014). Yang kami berikan adalah bukti waktu yang
             cepat, murah, dan bisa diperiksa siapa saja.
           </p>

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Limitations } from "@/components/Limitations";
 import { VerifyPanel } from "./VerifyPanel";
 
-export const metadata: Metadata = { title: "Verifikasi karya — Notaris Karya" };
+export const metadata: Metadata = { title: "Verifikasi karya — Sphragis" };
 
 async function Panel({ searchParams }: Pick<PageProps<"/verifikasi">, "searchParams">) {
   const { hash } = await searchParams;

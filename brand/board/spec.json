@@ -1,0 +1,29 @@
+{
+  "brand": "Sphragis",
+  "tagline": "Bukti bahwa karyamu ada lebih dulu",
+  "brief": "Notaris pribadi untuk karya kreatif: sidik digital desain, tulisan, atau kode dicatat ke blockchain beserta waktunya. Untuk desainer dan penulis Indonesia. Harus terasa kokoh, tepercaya, dan berkarakter, bukan seperti aplikasi kripto.",
+  "adjectives": ["kokoh", "tepercaya", "klasik", "personal"],
+  "criteria": "Berhasil bila: terbaca di 16 px, bekerja satu warna, berbeda dari logo kripto (rantai, kubus, koin), dan menyatu dengan tema kertas–tinta–merah segel.",
+  "mockups": ["website", "favicon-tab", "app-icon", "business-card", "social", "sticker"],
+  "nav": ["Catat", "Verifikasi", "Karyaku"],
+  "brand_color": "#b3261e",
+  "greyscale": false,
+  "designer": "Sphragis",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Cincin stempel",
+      "symbol": "../logo/sphragis-symbol-seal.svg",
+      "lockup": "../logo/sphragis-horizontal.svg",
+      "idea": "Cincin stempel dilihat dari atas: lingkaran karya yang dikunci satu permata waktu.",
+      "rationale": [
+        "Sphragis: segel pengarang dalam puisi Yunani kuno, persis fungsi situs ini",
+        "Cincin juga terbaca sebagai sigma kuno (Ϲ), huruf awal namanya",
+        "Permata wajik menggemakan blok tanpa klise kripto",
+        "Cincin tebal dan potongan 45° membuatnya kokoh di 16 px"
+      ]
+    }
+  ],
+  "recommendation": "Cincin stempel merah segel dengan wordmark Fraunces 700.",
+  "next_steps": ["Pasang di situs", "Cek merek dagang sebelum peluncuran", "Siapkan gambar Open Graph"]
+}

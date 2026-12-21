@@ -5,7 +5,7 @@ import { LoginForm } from "./LoginForm";
 import { NotConfigured } from "@/components/NotConfigured";
 import { safeNextPath } from "@/lib/redirect";
 
-export const metadata: Metadata = { title: "Masuk — Notaris Karya" };
+export const metadata: Metadata = { title: "Masuk — Sphragis" };
 
 async function Form({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
   const sp = await searchParams;

@@ -1,6 +1,8 @@
-# Notaris Karya
+<p><img src="brand/logo/sphragis-horizontal.svg" alt="Sphragis" width="280"></p>
 
-Notaris karya pribadi untuk desainer, penulis, dan programmer. Sidik digital (SHA-256) sebuah file dicatat ke
+# Sphragis
+
+*Sphragis* (Yunani kuno: segel) adalah notaris karya pribadi untuk desainer, penulis, dan programmer. Sidik digital (SHA-256) sebuah file dicatat ke
 kontrak `KaryaRegistry` di blockchain Base beserta waktu bloknya. Kalau karyamu dijiplak, siapa pun bisa memeriksa
 bahwa file aslimu sudah ada lebih dulu, bahkan kalau situs ini suatu hari tutup.
 
@@ -57,6 +59,19 @@ verifikasi dan tab wallet tetap jalan; login dan dashboard menampilkan pesan "Lo
 3. **Supabase.** Buat proyek gratis, aktifkan login Email (magic link), dan tambahkan URL situs ke
    *Authentication → URL Configuration*. Jalankan `web/supabase/migrations/0001_works.sql` lalu `0002_claim_batch.sql`
    di SQL Editor.
+
+   **Wajib sebelum dibuka untuk umum: pasang SMTP sendiri.** Email bawaan Supabase hanya mengirim 2 email per jam
+   dan hanya ke anggota tim proyekmu, jadi orang lain tidak akan menerima tautan login. Caranya:
+   1. Buat akun di layanan email yang punya paket gratis (misalnya Resend atau Brevo), lalu verifikasi domain
+      pengirimmu di sana. Siapkan juga host, port, username, dan password SMTP-nya.
+   2. Di Supabase buka *Authentication → Emails → SMTP Settings*, aktifkan *Custom SMTP*, lalu isi data dari
+      langkah 1 beserta alamat pengirim (misalnya `no-reply@domainmu.id`).
+   3. Buka *Authentication → Rate Limits* dan naikkan batas email per jam sesuai kuota layanan emailmu
+      (setelah SMTP aktif, nilai awalnya sekitar 30 per jam).
+   4. Coba login dengan email yang bukan anggota tim proyek untuk memastikan tautannya sampai.
+
+   Catatan: proyek Supabase gratis **dijeda otomatis setelah 1 minggu tanpa aktivitas**. Kalau situs sepi,
+   nyalakan lagi dari dashboard, atau pakai paket berbayar untuk situs yang sudah dipakai serius.
 4. **Env web.** Salin `web/.env.example` ke `web/.env.local` dan isi semuanya. `OWNER_REF_SALT` dan `CRON_SECRET`
    berupa string acak panjang. Jangan mengganti `OWNER_REF_SALT` setelah ada data produksi.
 5. **Vercel.** Impor repo dengan *Root Directory* `web`, isi env yang sama di dashboard Vercel, lalu deploy.
@@ -77,3 +92,7 @@ Ulangi langkah 2 dengan `npm run deploy:base` dan wallet mainnet yang berisi sed
 - Hash membuktikan file sudah ada pada waktu tertentu, bukan otomatis membuktikan siapa penciptanya.
 - Perubahan satu byte menghasilkan hash berbeda, jadi simpan file asli yang persis sama.
 - Layanan ini pelengkap, bukan pengganti, pencatatan ciptaan di DJKI.
+
+## Logo
+
+Master logo, ikon, warna, dan aturan pakai ada di [`brand/`](brand/README.md).

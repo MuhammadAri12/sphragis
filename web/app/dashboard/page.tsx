@@ -6,7 +6,7 @@ import { supabaseConfigured } from "@/lib/supabase/config";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { WorksTable, type WorkView } from "./WorksTable";
 
-export const metadata: Metadata = { title: "Karyaku — Notaris Karya" };
+export const metadata: Metadata = { title: "Karyaku — Sphragis" };
 
 async function Works() {
   const user = await currentUser();

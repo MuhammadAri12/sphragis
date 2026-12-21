@@ -22,7 +22,7 @@ describe("buildCertificate", () => {
     expect(doc.getPageCount()).toBe(1);
     const { width, height } = doc.getPage(0).getSize();
     expect([Math.round(width), Math.round(height)]).toEqual([595, 842]);
-    expect(doc.getTitle()).toBe("Sertifikat Notaris Karya — Logo Kopi Senja");
+    expect(doc.getTitle()).toBe("Sertifikat Sphragis — Logo Kopi Senja");
     const subject = doc.getSubject()!;
     expect(subject).toContain(base.hash);
     expect(subject).toContain(base.txHash);
@@ -31,7 +31,7 @@ describe("buildCertificate", () => {
 
   it('judul null ditampilkan "Tanpa judul"', async () => {
     const doc = await PDFDocument.load(await buildCertificate({ ...base, title: null }));
-    expect(doc.getTitle()).toBe("Sertifikat Notaris Karya — Tanpa judul");
+    expect(doc.getTitle()).toBe("Sertifikat Sphragis — Tanpa judul");
   });
 
   it("karakter di luar font standar (emoji, aksara non-Latin) tidak membuat PDF gagal", async () => {
@@ -56,6 +56,6 @@ describe("certificateOwnerName", () => {
   });
 
   it("tanpa nama dan email → label umum", () => {
-    expect(certificateOwnerName(null, null)).toBe("Pengguna Notaris Karya");
+    expect(certificateOwnerName(null, null)).toBe("Pengguna Sphragis");
   });
 });
