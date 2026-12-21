@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 const LINKS = [
   { href: "/record", label: "Record" },
@@ -11,13 +12,41 @@ const LINKS = [
 
 export function SiteNav() {
   const path = usePathname();
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  // Menu hanya terbuka di halaman tempat ia dibuka; pindah halaman otomatis menutupnya.
+  const open = openOn === path;
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenOn(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
-    <nav className="nav" aria-label="Main">
-      {LINKS.map((l) => (
-        <Link key={l.href} href={l.href} aria-current={path.startsWith(l.href) ? "page" : undefined}>
-          {l.label}
-        </Link>
-      ))}
-    </nav>
+    <>
+      <button
+        type="button"
+        className="nav-toggle"
+        aria-expanded={open}
+        aria-controls="site-nav"
+        aria-label={open ? "Close menu" : "Open menu"}
+        onClick={() => setOpenOn(open ? null : path)}
+      >
+        <span className="nav-toggle-bars" aria-hidden />
+      </button>
+      <nav id="site-nav" className="nav" data-open={open} aria-label="Main">
+        {LINKS.map((l) => (
+          <Link
+            key={l.href}
+            href={l.href}
+            aria-current={path.startsWith(l.href) ? "page" : undefined}
+            onClick={() => setOpenOn(null)}
+          >
+            {l.label}
+          </Link>
+        ))}
+      </nav>
+    </>
   );
 }

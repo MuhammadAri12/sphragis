@@ -260,6 +260,112 @@ main {
   background: var(--seal);
 }
 
+/* ---------- Menu burger (di bawah 760 px) ---------- */
+.nav-toggle {
+  display: none;
+}
+
+@media (max-width: 759px) {
+  .nav-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  /* Tiga garis tinta; saat terbuka berubah jadi silang. */
+  .nav-toggle-bars,
+  .nav-toggle-bars::before,
+  .nav-toggle-bars::after {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: currentColor;
+    transition: transform 0.2s var(--ease), background-color 0.2s var(--ease);
+  }
+
+  .nav-toggle-bars {
+    position: relative;
+  }
+
+  .nav-toggle-bars::before,
+  .nav-toggle-bars::after {
+    content: "";
+    position: absolute;
+    left: 0;
+  }
+
+  .nav-toggle-bars::before {
+    top: -7px;
+  }
+
+  .nav-toggle-bars::after {
+    top: 7px;
+  }
+
+  .nav-toggle[aria-expanded="true"] .nav-toggle-bars {
+    background: transparent;
+  }
+
+  .nav-toggle[aria-expanded="true"] .nav-toggle-bars::before {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .nav-toggle[aria-expanded="true"] .nav-toggle-bars::after {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: var(--s2) 0 var(--s4);
+    background: var(--paper);
+    border-bottom: var(--rule) solid var(--ink);
+    box-shadow: 0 18px 30px -24px rgb(22 19 15 / 0.45);
+  }
+
+  .nav[data-open="true"] {
+    display: flex;
+  }
+
+  .nav a {
+    min-height: 52px;
+    padding: 0 max(var(--s5), env(safe-area-inset-left));
+    font-family: var(--font-serif), Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--ink);
+    border-top: 1px solid var(--line, rgb(22 19 15 / 0.12));
+  }
+
+  .nav a:first-child {
+    border-top: 0;
+  }
+
+  /* Halaman aktif ditandai wajik merah, bukan garis bawah. */
+  .nav a[aria-current="page"]::after {
+    content: "";
+    position: static;
+    width: 8px;
+    height: 8px;
+    margin-left: 12px;
+    background: var(--seal);
+    transform: rotate(45deg);
+  }
+}
+
 /* ---------- Tombol: sudut kanan atas terpotong 45° ---------- */
 .btn {
   --btn-bg: var(--ink);
@@ -1564,16 +1670,6 @@ main:has(> .closing) {
     gap: 8px;
   }
 
-  .nav a {
-    padding: 0 10px;
-    font-size: 0.875rem;
-  }
-
-  .nav a[aria-current="page"]::after {
-    left: 10px;
-    right: 10px;
-  }
-
   .actions .btn {
     flex: 1 1 100%;
   }
@@ -1582,12 +1678,6 @@ main:has(> .closing) {
     padding: 10px var(--s3);
   }
 
-}
-
-@media (max-width: 359px) {
-  .brand-name {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
