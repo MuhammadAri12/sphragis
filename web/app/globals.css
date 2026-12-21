@@ -2166,12 +2166,12 @@ body {
 .btn-danger:hover:not(:disabled) {
   background: var(--seal-wash);
 }
-.btn-danger-solid {
+.btn.btn-danger-solid {
   background: var(--seal);
   border-color: var(--seal);
   color: var(--wax);
 }
-.btn-danger-solid:hover:not(:disabled) {
+.btn.btn-danger-solid:hover:not(:disabled) {
   background: var(--seal-deep);
 }
 .modal {
