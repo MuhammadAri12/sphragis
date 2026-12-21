@@ -38,7 +38,6 @@ export default function DashboardPage() {
     <div className="container">
       <header className="page-head page-head-row">
         <div>
-          <p className="eyebrow">Karyaku</p>
           <h1>Karyaku</h1>
           <p className="lead">Karya yang menunggu akan tercatat di blockchain dalam beberapa menit.</p>
         </div>

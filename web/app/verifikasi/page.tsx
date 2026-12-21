@@ -14,7 +14,6 @@ export default function VerifikasiPage(props: PageProps<"/verifikasi">) {
   return (
     <div className="container">
       <header className="page-head">
-        <p className="eyebrow">Verifikasi</p>
         <h1>Verifikasi karya</h1>
         <p className="lead">
           Siapa saja bisa memeriksa. Pilih file atau tempel hash-nya; halaman ini membaca catatan langsung dari blockchain,

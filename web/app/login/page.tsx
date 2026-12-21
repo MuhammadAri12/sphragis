@@ -17,7 +17,6 @@ export default function LoginPage(props: PageProps<"/login">) {
   return (
     <div className="container">
       <div className="narrow" style={{ marginInline: "auto" }}>
-        <p className="eyebrow">Masuk</p>
         <h1 style={{ fontSize: "clamp(2rem, 1.4rem + 2.6vw, 3rem)" }}>Masuk tanpa kata sandi.</h1>
         <p className="lead" style={{ marginBottom: 32 }}>
           Kami kirim tautan masuk ke emailmu. Buka tautannya di perangkat ini.

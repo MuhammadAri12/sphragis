@@ -1,0 +1,64 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { countChanged, hashText } from "@/lib/hash";
+import { SphragisMark } from "./SphragisMark";
+
+const START = "Bab 1. Hujan turun di Braga sejak pagi.";
+
+/** Demo di beranda: ketik apa saja, sidik digitalnya dihitung ulang di perangkat. */
+export function HashDemo() {
+  const [text, setText] = useState(START);
+  const [{ hash, prev }, setHashes] = useState<{ hash: string | null; prev: string | null }>({ hash: null, prev: null });
+
+  useEffect(() => {
+    let live = true;
+    hashText(text).then((h) => {
+      if (!live) return;
+      setHashes((s) => (s.hash === h ? s : { hash: h, prev: s.hash ?? s.prev }));
+    });
+    return () => {
+      live = false;
+    };
+  }, [text]);
+
+  const hex = hash ? hash.slice(2) : "";
+  const prevHex = prev ? prev.slice(2) : null;
+  const changed = hash ? countChanged(prevHex, hex) : 0;
+
+  return (
+    <div className="demo">
+      <div className="demo-head">
+        <label htmlFor="demo-text" className="demo-label">
+          Coba ubah satu huruf
+        </label>
+        <SphragisMark size={36} className="demo-stamp" />
+      </div>
+      <textarea
+        id="demo-text"
+        rows={3}
+        value={text}
+        spellCheck={false}
+        onChange={(e) => setText(e.target.value)}
+        aria-describedby="demo-out"
+      />
+      <div className="demo-out" id="demo-out">
+        <span className="demo-out-label">Sidik digital (SHA-256)</span>
+        <p className="demo-hash" aria-live="polite" aria-atomic="true">
+          {hex
+            ? hex.split("").map((c, i) => (
+                <span key={`${i}-${c}-${hash}`} className={prevHex && prevHex[i] !== c ? "flip" : undefined}>
+                  {c}
+                </span>
+              ))
+            : "Menghitung…"}
+        </p>
+        <p className="demo-note">
+          {prevHex
+            ? `${changed} dari 64 karakter berubah. Karena itu, file aslimu harus disimpan persis seperti saat dicatat.`
+            : "Dihitung di perangkatmu. Teks ini tidak dikirim ke mana pun."}
+        </p>
+      </div>
+    </div>
+  );
+}

@@ -1,4 +1,4 @@
-import { createSHA256 } from "hash-wasm";
+import { createSHA256, sha256 } from "hash-wasm";
 
 /** Hash 32 byte: "0x" + 64 heksadesimal huruf kecil. */
 export type Hex32 = `0x${string}`;
@@ -26,4 +26,17 @@ export function normalizeHash(input: string): Hex32 {
   if (!/^[0-9a-f]{64}$/.test(s)) throw new Error("Hash harus 64 karakter heksadesimal");
   if (/^0{64}$/.test(s)) throw new Error("Hash nol tidak valid");
   return `0x${s}`;
+}
+
+/** SHA-256 teks (UTF-8), untuk demo di beranda. */
+export async function hashText(text: string): Promise<Hex32> {
+  return `0x${await sha256(text)}`;
+}
+
+/** Jumlah posisi karakter yang berbeda antara dua hash; 0 kalau belum ada pembanding. */
+export function countChanged(prev: string | null, next: string): number {
+  if (!prev) return 0;
+  let n = 0;
+  for (let i = 0; i < next.length; i++) if (prev[i] !== next[i]) n++;
+  return n;
 }
