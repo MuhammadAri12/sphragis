@@ -16,6 +16,10 @@ export type CertificateInput = {
   verifyUrl: string;
   /** Bahasa teks sertifikat. Default Inggris. */
   lang?: "en" | "id";
+  /** Nama orang lain yang ikut membuat karya. */
+  collaborators?: string[];
+  /** Sidik jari versi sebelumnya, kalau karya ini versi baru. */
+  previousHash?: Hex32 | null;
 };
 
 const TEXT = {
@@ -23,7 +27,7 @@ const TEXT = {
     heading: "Proof of Time Certificate",
     intro: "This document states that the file with the fingerprint below was recorded on a public blockchain at the time shown.",
     untitled: "Untitled",
-    fields: ["Title", "Owner", "Recorded at", "SHA-256 fingerprint", "Network", "Contract address", "Transaction", "Block number"],
+    fields: ["Title", "Owner", "Recorded at", "SHA-256 fingerprint", "Network", "Contract address", "Transaction", "Block number", "Collaborators", "Previous version"],
     notes: [
       "Scan to verify directly against the blockchain.",
       "This certificate proves that the file with the hash above existed at that time.",
@@ -35,7 +39,7 @@ const TEXT = {
     heading: "Sertifikat Bukti Waktu",
     intro: "Dokumen ini menyatakan bahwa file dengan sidik jari di bawah telah dicatat di blockchain publik pada waktu yang tertera.",
     untitled: "Tanpa judul",
-    fields: ["Judul", "Pemilik", "Dicatat pada", "Sidik jari SHA-256", "Jaringan", "Alamat kontrak", "Transaksi", "Nomor blok"],
+    fields: ["Judul", "Pemilik", "Dicatat pada", "Sidik jari SHA-256", "Jaringan", "Alamat kontrak", "Transaksi", "Nomor blok", "Kolaborator", "Versi sebelumnya"],
     notes: [
       "Pindai untuk memeriksa langsung ke blockchain.",
       "Sertifikat ini membuktikan bahwa file dengan hash di atas sudah ada pada waktu itu.",
@@ -139,12 +143,14 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
   const F = T.fields;
   field(F[0], title, serif, 16);
   field(F[1], input.ownerName);
+  if (input.collaborators?.length) field(F[8], input.collaborators.join(", "));
   field(F[2], `${w.utc}  (${w.wib})`);
   field(F[3], input.hash, mono, 10);
   field(F[4], input.chainName);
   field(F[5], input.contractAddress, mono, 10);
   if (input.txHash) field(F[6], input.txHash, mono, 10);
   if (input.blockNumber !== null) field(F[7], input.blockNumber.toString());
+  if (input.previousHash) field(F[9], input.previousHash, mono, 10);
 
   // QR ke halaman verifikasi
   const qr = await QRCode.toDataURL(input.verifyUrl, { margin: 1, width: 240, color: { dark: "#16130f", light: "#ffffff" } });

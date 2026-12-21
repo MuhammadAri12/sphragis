@@ -13,11 +13,13 @@ describe("parseWorkMeta", () => {
       description: "Logo untuk kafe",
       category: "design",
       tags: ["logo", "kopi", "branding"],
+      collaborators: [],
+      parentId: null,
     });
   });
   it("nilai kosong atau salah jadi null / []", () => {
-    expect(parseWorkMeta({ description: "   ", category: "pizza", tags: 5 })).toEqual({ description: null, category: null, tags: [] });
-    expect(parseWorkMeta({})).toEqual({ description: null, category: null, tags: [] });
+    expect(parseWorkMeta({ description: "   ", category: "pizza", tags: 5 })).toEqual({ description: null, category: null, tags: [], collaborators: [], parentId: null });
+    expect(parseWorkMeta({})).toEqual({ description: null, category: null, tags: [], collaborators: [], parentId: null });
   });
   it("batasi panjang: deskripsi 1000, tag 10 × 30", () => {
     const m = parseWorkMeta({ description: "a".repeat(2000), tags: Array.from({ length: 15 }, (_, i) => "t" + i + "x".repeat(40)) });
@@ -34,7 +36,7 @@ describe("POST /api/works dengan metadata", () => {
     const d: PostWorkDeps = { getUserId: async () => "u", lookupHash: async () => null, insertWork, countWorks: async () => 0, requeueWork: vi.fn(), salt: "s" };
     const r = new Request("http://x", { method: "POST", body: JSON.stringify({ hash: HASH, title: "T", description: "D", category: "code", tags: ["a"] }) });
     expect((await handlePostWork(r, d)).status).toBe(201);
-    expect(insertWork).toHaveBeenCalledWith({ userId: "u", hash: HASH, title: "T", description: "D", category: "code", tags: ["a"] });
+    expect(insertWork).toHaveBeenCalledWith({ userId: "u", hash: HASH, title: "T", description: "D", category: "code", tags: ["a"], collaborators: [], parentId: null });
   });
 });
 

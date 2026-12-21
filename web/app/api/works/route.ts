@@ -7,16 +7,20 @@ export async function POST(req: Request) {
   return handlePostWork(req, {
     getUserId: async () => (await currentUser())?.id ?? null,
     lookupHash: (hash) => lookupHash(hash),
-    insertWork: async ({ userId, hash, title, description, category, tags }) => {
+    insertWork: async ({ userId, hash, title, description, category, tags, collaborators, parentId }) => {
       const db = supabaseAdmin();
-      let { data, error } = await db
-        .from("works")
-        .insert({ user_id: userId, hash, title, description, category, tags })
-        .select("id")
-        .single();
-      // Sebelum migrasi 0005 dijalankan, kolom metadata belum ada: simpan tanpa metadata.
-      if (error && /description|category|tags/.test(error.message) && error.code !== "23505") {
-        ({ data, error } = await db.from("works").insert({ user_id: userId, hash, title }).select("id").single());
+      // Dicoba dari yang paling lengkap: kolom yang belum ada (migrasi 0005/0006 belum dijalankan) dilewati.
+      const attempts: Record<string, unknown>[] = [
+        { user_id: userId, hash, title, description, category, tags, collaborators, parent_id: parentId },
+        { user_id: userId, hash, title, description, category, tags },
+        { user_id: userId, hash, title },
+      ];
+      let data: { id: string } | null = null;
+      let error: { message: string; code?: string } | null = null;
+      for (const row of attempts) {
+        ({ data, error } = await db.from("works").insert(row).select("id").single());
+        const missingColumn = error && error.code !== "23505" && /description|category|tags|collaborators|parent_id/.test(error.message);
+        if (!missingColumn) break;
       }
       if (!error && data) return { id: data.id as string };
       if (!error) throw new Error("insert returned no row");

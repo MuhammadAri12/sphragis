@@ -25,21 +25,46 @@ export type PostWorkDeps = {
 
 export const CATEGORIES = ["design", "writing", "code", "photo", "music", "video", "other"] as const;
 export type Category = (typeof CATEGORIES)[number];
-export type WorkMeta = { description: string | null; category: Category | null; tags: string[] };
+export type WorkMeta = {
+  description: string | null;
+  category: Category | null;
+  tags: string[];
+  collaborators: string[];
+  parentId: string | null;
+};
 
-/** Rapikan metadata dari form: deskripsi ≤ 1000, kategori dari daftar, tag huruf kecil unik (≤ 10 × 30). */
-export function parseWorkMeta(body: { description?: unknown; category?: unknown; tags?: unknown }): WorkMeta {
-  const d = typeof body.description === "string" ? body.description.trim().slice(0, 1000) : "";
-  const category = CATEGORIES.includes(body.category as Category) ? (body.category as Category) : null;
-  const raw = Array.isArray(body.tags) ? body.tags : typeof body.tags === "string" ? body.tags.split(",") : [];
-  const tags: string[] = [];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function list(v: unknown, max: number, len: number, lower: boolean): string[] {
+  const raw = Array.isArray(v) ? v : typeof v === "string" ? v.split(",") : [];
+  const out: string[] = [];
   for (const t of raw) {
     if (typeof t !== "string") continue;
-    const v = t.trim().toLowerCase().slice(0, 30);
-    if (v && !tags.includes(v)) tags.push(v);
-    if (tags.length === 10) break;
+    let x = t.trim().replace(/\s+/g, " ").slice(0, len);
+    if (lower) x = x.toLowerCase();
+    if (x && !out.includes(x)) out.push(x);
+    if (out.length === max) break;
   }
-  return { description: d || null, category, tags };
+  return out;
+}
+
+/** Rapikan metadata dari form: deskripsi ≤ 1000, kategori dari daftar, tag huruf kecil unik (≤ 10 × 30). */
+export function parseWorkMeta(body: {
+  description?: unknown;
+  category?: unknown;
+  tags?: unknown;
+  collaborators?: unknown;
+  parentId?: unknown;
+}): WorkMeta {
+  const d = typeof body.description === "string" ? body.description.trim().slice(0, 1000) : "";
+  const category = CATEGORIES.includes(body.category as Category) ? (body.category as Category) : null;
+  return {
+    description: d || null,
+    category,
+    tags: list(body.tags, 10, 30, true),
+    collaborators: list(body.collaborators, 10, 60, false),
+    parentId: typeof body.parentId === "string" && UUID.test(body.parentId) ? body.parentId.toLowerCase() : null,
+  };
 }
 
 /** Setiap karya yang diantrekan memakan gas yang dibayar situs, jadi tiap akun hanya boleh mencatat sejumlah ini. */
@@ -55,7 +80,7 @@ export async function handlePostWork(req: Request, deps: PostWorkDeps): Promise<
   const userId = await deps.getUserId();
   if (!userId) return json({ error: "Please sign in first" }, 401);
 
-  let body: { hash?: unknown; title?: unknown; description?: unknown; category?: unknown; tags?: unknown };
+  let body: { hash?: unknown; title?: unknown; description?: unknown; category?: unknown; tags?: unknown; collaborators?: unknown; parentId?: unknown };
   try {
     body = await req.json();
   } catch {

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Limitations } from "@/components/Limitations";
-import { currentUser } from "@/lib/supabase/server";
+import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { AccountRegister } from "./AccountRegister";
 import { CatatTabs } from "./CatatTabs";
 import { WalletRegister } from "./WalletRegister";
@@ -22,7 +22,14 @@ async function Panel() {
       </div>
     );
   }
-  return <AccountRegister />;
+  // Karya sebelumnya, untuk pilihan "versi baru dari…". RLS membatasi ke milik pengguna sendiri.
+  const { data } = await (await supabaseServer())
+    .from("works")
+    .select("id,title,created_at")
+    .is("hidden_at", null)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  return <AccountRegister previous={(data ?? []).map((w) => ({ id: w.id as string, title: (w.title as string | null) ?? null }))} />;
 }
 
 export default function CatatPage() {

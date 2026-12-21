@@ -23,12 +23,14 @@ type State =
   | { kind: "error"; message: string };
 
 /** Pencatatan lewat akun: hash dikirim ke antrean, gas dibayar situs. */
-export function AccountRegister() {
+export function AccountRegister({ previous = [] }: { previous?: { id: string; title: string | null }[] }) {
   const [state, setState] = useState<State>({ kind: "idle" });
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("");
   const [tags, setTags] = useState("");
+  const [collaborators, setCollaborators] = useState("");
+  const [parentId, setParentId] = useState("");
 
   async function submit(hash: Hex32) {
     setState({ kind: "sending" });
@@ -36,7 +38,7 @@ export function AccountRegister() {
       const res = await fetch("/api/works", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ hash, title, description, category: category || null, tags }),
+        body: JSON.stringify({ hash, title, description, category: category || null, tags, collaborators, parentId: parentId || null }),
       });
       const body = await res.json();
       if (res.status === 201) setState({ kind: "queued" });
@@ -82,7 +84,26 @@ export function AccountRegister() {
               <span id="tags-hint" className="hint">Separate with commas. Up to 10.</span>
             </div>
           </div>
-          <p className="hint">Title, description, category and tags stay private in your list. Only the fingerprint goes on the blockchain.</p>
+          <div className="meta-grid">
+            <div>
+              <label htmlFor="collab">Made with <span className="muted" style={{ fontWeight: 400 }}>(optional)</span></label>
+              <input id="collab" type="text" maxLength={640} value={collaborators} onChange={(e) => setCollaborators(e.target.value)} placeholder="Ana Putri, Budi" aria-describedby="collab-hint" />
+              <span id="collab-hint" className="hint">Names of people who made it with you. Printed on the certificate.</span>
+            </div>
+            {previous.length > 0 && (
+              <div>
+                <label htmlFor="parent">New version of</label>
+                <select id="parent" value={parentId} onChange={(e) => setParentId(e.target.value)} aria-describedby="parent-hint">
+                  <option value="">Not a new version</option>
+                  {previous.map((p) => (
+                    <option key={p.id} value={p.id}>{p.title ?? "Untitled"}</option>
+                  ))}
+                </select>
+                <span id="parent-hint" className="hint">Links this file to an earlier work you recorded.</span>
+              </div>
+            )}
+          </div>
+          <p className="hint">Title, description, category, tags and names stay private in your list. Only the fingerprint goes on the blockchain.</p>
           <button className="btn btn-seal btn-block" onClick={() => submit(state.hash)}>
             Record this work
           </button>

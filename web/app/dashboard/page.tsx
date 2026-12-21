@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import type { Profile } from "@/lib/profile";
+import { ProfileSettings } from "./ProfileSettings";
 import { ACCOUNT_QUOTA } from "@/lib/works";
 import type { Metadata } from "next";
 import { NotConfigured } from "@/components/NotConfigured";
@@ -23,16 +25,16 @@ async function Works() {
   }
   const db = await supabaseServer();
   const COLS = "id,title,hash,status,tx_hash,block_number,block_time,created_at";
-  let res = await db
-    .from("works")
-    .select(`${COLS},description,category,tags`)
-    .is("hidden_at", null)
-    .order("created_at", { ascending: false });
-  // Sebelum migrasi 0005: kolom metadata belum ada.
-  if (res.error && /description|category|tags/.test(res.error.message)) {
-    res = (await db.from("works").select(COLS).is("hidden_at", null).order("created_at", { ascending: false })) as unknown as typeof res;
+  // Dicoba dari yang paling lengkap: kolom dari migrasi 0005/0006 mungkin belum ada.
+  const query = (cols: string) => db.from("works").select(cols).is("hidden_at", null).order("created_at", { ascending: false });
+  let res = await query(`${COLS},description,category,tags,collaborators,parent_id,is_public`);
+  for (const cols of [`${COLS},description,category,tags,collaborators,parent_id`, `${COLS},description,category,tags`, COLS]) {
+    if (!(res.error && /description|category|tags|collaborators|parent_id|is_public/.test(res.error.message))) break;
+    res = await query(cols);
   }
   const { data, error } = res;
+  // Profil publik (migrasi 0007). Kalau tabelnya belum ada, anggap belum punya profil.
+  const { data: profile } = await db.from("profiles").select("handle,display_name,bio").maybeSingle();
   // Karya tercatat yang disembunyikan tetap memakai jatah.
   const { count } = await db.from("works").select("id", { count: "exact", head: true });
   if (error)
@@ -60,7 +62,8 @@ async function Works() {
           </button>
         </form>
       </div>
-      <WorksTable works={(data ?? []) as WorkView[]} email={user.email} />
+      <ProfileSettings initial={(profile as Profile | null) ?? null} />
+      <WorksTable works={(data ?? []) as unknown as WorkView[]} email={user.email} />
     </>
   );
 }

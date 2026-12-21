@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { bundleManifest } from "@/lib/bundle";
 import { hashFile, type Hex32 } from "@/lib/hash";
 
 type Props = {
@@ -11,16 +12,42 @@ type Props = {
 /** Area seret-lepas file. Hash dihitung di browser; file tidak pernah dikirim. */
 export function FileHasher({ onHashed, hint }: Props) {
   const input = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
+  const [photo, setPhoto] = useState<{ url: string; name: string } | null>(null);
+  const [manifest, setManifest] = useState<{ url: string; count: number } | null>(null);
   const [active, setActive] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [name, setName] = useState<string | null>(null);
 
-  async function handle(file: File | undefined) {
-    if (!file) return;
-    setName(file.name);
+  async function handle(list: FileList | File[] | null | undefined) {
+    const files = Array.from(list ?? []);
+    if (files.length === 0) return;
+    if (manifest) URL.revokeObjectURL(manifest.url);
+    setManifest(null);
+    if (files.length === 1) {
+      setName(files[0].name);
+      setProgress(0);
+      const hash = await hashFile(files[0], setProgress);
+      setProgress(null);
+      onHashed(hash, files[0]);
+      return;
+    }
+    // Beberapa file: hash masing-masing, lalu hash manifest-nya. Manifest itulah yang dicatat.
+    setName(`${files.length} files`);
     setProgress(0);
-    const hash = await hashFile(file, setProgress);
+    const total = files.reduce((n, f) => n + f.size, 0) || 1;
+    let done = 0;
+    const rows = [];
+    for (const f of files) {
+      const hash = await hashFile(f, (x) => setProgress((done + x * f.size) / total));
+      done += f.size;
+      rows.push({ name: f.name, hash });
+    }
+    const text = bundleManifest(rows);
+    const file = new File([text], "sphragis-bundle.txt", { type: "text/plain" });
+    const hash = await hashFile(file);
     setProgress(null);
+    setManifest({ url: URL.createObjectURL(file), count: files.length });
     onHashed(hash, file);
   }
 
@@ -48,7 +75,7 @@ export function FileHasher({ onHashed, hint }: Props) {
         onDrop={(e) => {
           e.preventDefault();
           setActive(false);
-          handle(e.dataTransfer.files[0]);
+          handle(e.dataTransfer.files);
         }}
       >
         <svg className="drop-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square" aria-hidden>
@@ -56,12 +83,44 @@ export function FileHasher({ onHashed, hint }: Props) {
           <path d="M14 3v4h4" />
           <path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5" />
         </svg>
-        <strong>{name ?? "Choose a file or drop it here"}</strong>
+        <strong>{name ?? "Choose files or drop them here"}</strong>
         <span id="drop-hint" className="hint">
-          {hint ?? "Your file is not uploaded. Its fingerprint is calculated on your device."}
+          {hint ?? "Files are not uploaded. Fingerprints are calculated on your device. Several files are recorded together as one bundle."}
         </span>
-        <input ref={input} type="file" hidden onChange={(e) => handle(e.target.files?.[0])} />
+        <input
+          ref={input}
+          type="file"
+          multiple
+          hidden
+          onChange={(e) => {
+            setPhoto(null);
+            handle(e.target.files);
+          }}
+        />
       </div>
+      <button type="button" className="btn btn-ghost btn-sm camera-btn" onClick={() => camera.current?.click()}>
+        Take a photo
+      </button>
+      <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (photo) URL.revokeObjectURL(photo.url);
+          setPhoto(f ? { url: URL.createObjectURL(f), name: f.name || "photo.jpg" } : null);
+          handle(e.target.files);
+        }}
+      />
+      {photo && (
+        <p className="hint" role="status">
+          Your phone may not keep this photo. <a href={photo.url} download={photo.name}>Save the exact photo</a>: only this
+          file matches the fingerprint.
+        </p>
+      )}
+      {manifest && (
+        <p className="hint" role="status">
+          {manifest.count} files are fingerprinted together as one bundle.{" "}
+          <a href={manifest.url} download="sphragis-bundle.txt">Download the bundle list</a> and keep it with the files: it
+          shows which files belong to this record. To check them later, choose the same files again.
+        </p>
+      )}
       {pct !== null && (
         <div aria-live="polite">
           <div className="progress" role="progressbar" aria-label="Calculating fingerprint" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>

@@ -2339,3 +2339,18 @@ body {
 .split > * { min-width: 0; }
 .embed-row > * { min-width: 0; }
 .embed-row { grid-template-columns: minmax(0,1fr) auto; } .embed-label { grid-column: 1 / -1; }
+
+/* ---------- camera button: only on touch devices ---------- */
+.camera-btn { display: none; margin-top: 10px; }
+@media (pointer: coarse) { .camera-btn { display: inline-flex; } }
+
+/* ---------- public profile ---------- */
+.profile-works { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.profile-works .work-title { font-size: 1.15rem; margin: 6px 0 4px; }
+.profile-works .sheet { display: flex; flex-direction: column; gap: 6px; }
+.profile-settings { margin: 18px 0; }
+.profile-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.profile-head .sheet-title { margin: 0; margin-right: auto; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.err-text { color: var(--seal, #b3261e); }
+.public-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }

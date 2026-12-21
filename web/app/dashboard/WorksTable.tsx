@@ -27,6 +27,9 @@ export type WorkView = {
   description?: string | null;
   category?: Category | null;
   tags?: string[] | null;
+  collaborators?: string[] | null;
+  parent_id?: string | null;
+  is_public?: boolean;
 };
 
 type Sort = "new" | "old" | "title";
@@ -64,6 +67,24 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
   const displayName = useSyncExternalStore(nameStore.subscribe, nameStore.get, () => "");
   const ownerName = certificateOwnerName(displayName, email);
   const [busy, setBusy] = useState<string | null>(null);
+  const [publicIds, setPublicIds] = useState(() => new Set(works.filter((w) => w.is_public).map((w) => w.id)));
+  async function togglePublic(w: WorkView, on: boolean) {
+    const res = await fetch(`/api/works/${w.id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ isPublic: on }),
+    });
+    if (!res.ok) {
+      alert((await res.json().catch(() => ({}))).error ?? "Could not update this work.");
+      return;
+    }
+    setPublicIds((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(w.id);
+      else next.delete(w.id);
+      return next;
+    });
+  }
   const [copied, setCopied] = useState<string | null>(null);
 
   const router = useRouter();
@@ -116,6 +137,8 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
         txHash: w.tx_hash,
         chainName: chain.name,
         contractAddress: KARYA_REGISTRY.address,
+        collaborators: w.collaborators ?? [],
+        previousHash: works.find((p) => p.id === w.parent_id)?.hash ?? null,
       verifyUrl: `${window.location.origin}/verify?hash=${w.hash}`,
     });
 
@@ -245,6 +268,12 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
                 {w.category && <span className="work-cat">{CATEGORY_LABEL[w.category]}</span>}
                 <h3 className="work-title">{w.title ?? <span className="untitled">Untitled</span>}</h3>
                 {w.description && <p className="work-desc">{w.description}</p>}
+                {w.parent_id && (
+                  <p className="work-desc">
+                    New version of {works.find((p) => p.id === w.parent_id)?.title ?? "an earlier work"}
+                  </p>
+                )}
+                {!!w.collaborators?.length && <p className="work-desc">Made with {w.collaborators.join(", ")}</p>}
                 {!!w.tags?.length && (
                   <div className="work-tags">
                     {w.tags.map((t) => (
@@ -276,6 +305,12 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
                 )}
                 {w.status === "duplicate" && <Link href={`/verify?hash=${w.hash}`}>View record</Link>}
                 {w.status === "anchored" && <Link href={`/w/${w.hash}`}>Public link &amp; badge</Link>}
+                {w.status === "anchored" && w.is_public !== undefined && (
+                  <label className="public-toggle">
+                    <input type="checkbox" checked={publicIds.has(w.id)} onChange={(e) => togglePublic(w, e.target.checked)} />
+                    Show on my profile
+                  </label>
+                )}
               </div>
               <div className="work-action">
                 <button className="btn btn-ghost btn-sm" disabled={busy === w.id} onClick={() => openPreview(w)}>
