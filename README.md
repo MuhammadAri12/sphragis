@@ -8,6 +8,22 @@ original file existed first, even if this site shuts down.
 
 *Sphragis* is Ancient Greek for "seal": the mark an author set on a work to claim it.
 
+## Screenshots
+
+![Sphragis home page with a live fingerprint demo](docs/screenshots/home-desktop.png)
+
+| Verify a file | Record a work |
+| --- | --- |
+| ![Verify page showing a recorded file](docs/screenshots/verify-desktop.png) | ![Record page with account and wallet options](docs/screenshots/record-desktop.png) |
+
+<p>
+  <img src="docs/screenshots/home-mobile.jpg" alt="Home page on a phone" width="260">
+  &nbsp;
+  <img src="docs/screenshots/verify-mobile.jpg" alt="Verification result on a phone" width="260">
+</p>
+
+*Screenshots from a local run (Hardhat network).*
+
 ## Features
 
 - **Record with an account** — sign in with an email link, no wallet needed. The fingerprint is queued and a site
