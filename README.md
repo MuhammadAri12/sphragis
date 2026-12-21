@@ -2,110 +2,134 @@
 
 # Sphragis
 
-*Sphragis* (Yunani kuno: segel) adalah notaris karya pribadi untuk desainer, penulis, dan programmer. Sidik digital (SHA-256) sebuah file dicatat ke
-kontrak `KaryaRegistry` di blockchain Base beserta waktu bloknya. Kalau karyamu dijiplak, siapa pun bisa memeriksa
-bahwa file aslimu sudah ada lebih dulu, bahkan kalau situs ini suatu hari tutup.
+**Proof of time for creative work.** Sphragis records the SHA-256 fingerprint of a file — a design, a manuscript, source
+code — on a public blockchain together with the block time. If the work is ever copied, anyone can check that the
+original file existed first, even if this site shuts down.
 
-- **Catat lewat akun** (login email, gratis): hash masuk antrean, lalu relayer situs mencatatnya dalam satu transaksi batch.
-- **Catat lewat wallet** (MetaMask, dsb.): tanpa akun, pengguna membayar gas sendiri.
-- **Verifikasi publik**: browser membaca kontrak langsung lewat RPC publik.
-- **Sertifikat PDF** dengan QR ke halaman verifikasi.
+*Sphragis* is Ancient Greek for "seal": the mark an author set on a work to claim it.
 
-Desain: [`docs/superpowers/specs/2026-12-21-notaris-karya-design.md`](docs/superpowers/specs/2026-12-21-notaris-karya-design.md)
+## Features
 
-## Struktur
+- **Record with an account** — sign in with an email link, no wallet needed. The fingerprint is queued and a site
+  relayer writes it on-chain in a batch, paying the network fee.
+- **Record with a wallet** — no account. The user signs the transaction with MetaMask (or any injected wallet) and
+  pays the fee.
+- **Public verification** — drop a file or paste a hash. The browser reads the contract directly over a public RPC,
+  so nobody has to trust our server.
+- **PDF certificates** — each recorded work can be downloaded as a certificate with a QR code to its verification page.
+- **Files never leave the device** — hashing runs in the browser (WebAssembly, streamed in 8 MB chunks). Only the
+  64-character fingerprint is sent.
+
+## How it works
 
 ```
-contracts/   Hardhat: KaryaRegistry.sol, tes, skrip deploy
-web/         Next.js 16: halaman, API, relayer, tes (Vitest)
+Browser ── SHA-256 ──▶ /api/works ──▶ Supabase "works" queue
+                                           │
+                       Vercel Cron (5 min) ▼
+                       relayer ── registerBatch() ──▶ KaryaRegistry (Base)
+                                                          ▲
+Anyone ── /verify ── get(hash) over public RPC ───────────┘
 ```
 
-## Menjalankan di komputer sendiri
+The contract keeps the **first** record of every hash and never overwrites it. On-chain, a record holds the block
+timestamp, the sender address, and an `ownerRef` — a salted hash of the account ID, so emails and user IDs never
+appear on the chain. See [docs/architecture.md](docs/architecture.md) for the full design.
 
-Butuh Node.js 22 atau lebih baru.
+## Tech stack
 
-```powershell
-cd contracts; npm install; npx hardhat test
+| Part | Tools |
+| --- | --- |
+| Contract | Solidity 0.8.24, OpenZeppelin AccessControl, Hardhat |
+| Web | Next.js 16 (App Router, Cache Components), React 19, TypeScript |
+| Chain access | viem, wagmi |
+| Accounts & queue | Supabase (magic-link auth, Postgres with row-level security) |
+| Files | hash-wasm (SHA-256), pdf-lib, qrcode |
+| Tests | Hardhat + Chai (contract), Vitest (web) |
+
+## Repository layout
+
+```
+contracts/          KaryaRegistry.sol, tests, deploy and seed scripts
+web/                Next.js app
+  app/              pages: / , /record, /verify, /dashboard, /login; API routes
+  components/       shared UI (file hasher, record facts, logo mark, …)
+  lib/              hashing, chain access, relayer, certificates, formatting
+  supabase/         SQL migrations
+  tests/            Vitest suites
+brand/              logo masters, icons, colour and usage guide
+docs/               architecture and deployment guides
+.githooks/          secret guard for commits and pushes
 ```
 
-```powershell
-cd web; npm install; npm test
-```
+## Quick start (local)
 
-Uji coba lokal penuh (tiga terminal):
-
-```powershell
-cd contracts; npx hardhat node
-```
-
-```powershell
-cd contracts; npm run deploy:local; npx hardhat run scripts/seed-local.js --network localhost
-```
-
-```powershell
-cd web; npm run dev
-```
-
-Buka http://localhost:3000/verify. File berisi teks `abc` akan tampil "Recorded". Tanpa Supabase, halaman
-verifikasi dan tab wallet tetap jalan; login dan dashboard menampilkan pesan "Login belum aktif".
-
-## Menyiapkan layanan (dilakukan pemilik proyek)
-
-1. **Wallet testnet.** Buat dua wallet baru khusus testnet: *deployer* dan *relayer*. Isi keduanya dengan ETH
-   Base Sepolia dari faucet. Jangan pakai wallet yang berisi aset sungguhan.
-2. **Deploy kontrak.** Salin `contracts/.env.example` ke `contracts/.env`, isi `DEPLOYER_PRIVATE_KEY` dan
-   `RELAYER_ADDRESS`, lalu jalankan `npm run deploy:baseSepolia`. Skrip menulis alamat dan ABI ke
-   `web/lib/contract.generated.ts`; commit file itu.
-3. **Supabase.** Buat proyek gratis, aktifkan login Email (magic link), dan tambahkan URL situs ke
-   *Authentication → URL Configuration*. Jalankan `web/supabase/migrations/0001_works.sql` lalu `0002_claim_batch.sql`
-   di SQL Editor.
-
-   **Wajib sebelum dibuka untuk umum: pasang SMTP sendiri.** Email bawaan Supabase hanya mengirim 2 email per jam
-   dan hanya ke anggota tim proyekmu, jadi orang lain tidak akan menerima tautan login. Caranya:
-   1. Buat akun di layanan email yang punya paket gratis (misalnya Resend atau Brevo), lalu verifikasi domain
-      pengirimmu di sana. Siapkan juga host, port, username, dan password SMTP-nya.
-   2. Di Supabase buka *Authentication → Emails → SMTP Settings*, aktifkan *Custom SMTP*, lalu isi data dari
-      langkah 1 beserta alamat pengirim (misalnya `no-reply@domainmu.id`).
-   3. Buka *Authentication → Rate Limits* dan naikkan batas email per jam sesuai kuota layanan emailmu
-      (setelah SMTP aktif, nilai awalnya sekitar 30 per jam).
-   4. Coba login dengan email yang bukan anggota tim proyek untuk memastikan tautannya sampai.
-
-   Catatan: proyek Supabase gratis **dijeda otomatis setelah 1 minggu tanpa aktivitas**. Kalau situs sepi,
-   nyalakan lagi dari dashboard, atau pakai paket berbayar untuk situs yang sudah dipakai serius.
-4. **Env web.** Salin `web/.env.example` ke `web/.env.local` dan isi semuanya. `OWNER_REF_SALT` dan `CRON_SECRET`
-   berupa string acak panjang. Jangan mengganti `OWNER_REF_SALT` setelah ada data produksi.
-5. **Vercel.** Impor repo dengan *Root Directory* `web`, isi env yang sama di dashboard Vercel, lalu deploy.
-
-### Catatan cron
-
-`web/vercel.json` menjadwalkan relayer setiap 5 menit. **Paket Vercel Hobby (gratis) hanya mengizinkan cron sekali
-sehari.** Pilihannya: paket Pro, atau pemicu eksternal (misalnya GitHub Actions terjadwal) yang memanggil
-`GET /api/cron/anchor` dengan header `Authorization: Bearer <CRON_SECRET>`.
-
-### Pindah ke mainnet
-
-Ulangi langkah 2 dengan `npm run deploy:base` dan wallet mainnet yang berisi sedikit ETH di Base, lalu ubah
-`NEXT_PUBLIC_CHAIN_ID` menjadi `8453`. Kontrak tidak bisa di-upgrade, dan memang disengaja begitu.
-
-## Batasan
-
-- Hash membuktikan file sudah ada pada waktu tertentu, bukan otomatis membuktikan siapa penciptanya.
-- Perubahan satu byte menghasilkan hash berbeda, jadi simpan file asli yang persis sama.
-- Layanan ini pelengkap, bukan pengganti, pendaftaran hak cipta resmi di negara mana pun.
-
-## Logo
-
-Master logo, ikon, warna, dan aturan pakai ada di [`brand/`](brand/README.md).
-
-## Keamanan repo
-
-Repo ini punya penjaga rahasia di `.githooks/`. Penjaga ini menolak commit atau push yang membawa file `.env`, kunci
-privat, kunci Supabase `service_role`/`sb_secret_`, token GitHub, atau baris seperti `PRIVATE_KEY=...`. Aktifkan
-sekali setelah clone:
+Requires **Node.js 22+**.
 
 ```sh
-git config core.hooksPath .githooks
+git clone https://github.com/MuhammadAri12/sphragis.git
+cd sphragis
+git config core.hooksPath .githooks   # turn on the secret guard
 ```
 
-Simpan semua nilai rahasia di `web/.env.local` dan `contracts/.env` (keduanya diabaikan git). Dependabot aktif di
-GitHub untuk memberi tahu paket yang punya celah keamanan.
+Run the tests:
+
+```sh
+cd contracts && npm install && npx hardhat test
+cd ../web && npm install && npm test
+```
+
+Run the whole thing locally with three terminals:
+
+```sh
+# 1 — local blockchain
+cd contracts && npx hardhat node
+
+# 2 — deploy the contract and seed one sample record (the hash of the text "abc")
+cd contracts && npm run deploy:local && npx hardhat run scripts/seed-local.js --network localhost
+
+# 3 — web app
+cd web && cp .env.example .env.local && npm run dev
+```
+
+Open <http://localhost:3000/verify> and drop a file containing the text `abc`: it shows **Recorded**.
+
+Without Supabase settings, verification and wallet recording still work; sign-in and *My works* show a
+"Sign-in is not set up yet" notice. To run the account flow locally, see
+[docs/deployment.md](docs/deployment.md#running-the-relayer-locally).
+
+## Configuration
+
+All settings live in `web/.env.local` (web) and `contracts/.env` (deployment). Both files are ignored by git; copy them
+from the `.env.example` files.
+
+| Variable | Where | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_CHAIN_ID` | web, public | `84532` Base Sepolia, `8453` Base, `31337` Hardhat |
+| `NEXT_PUBLIC_RPC_URL` | web, public | Optional RPC for reading the chain |
+| `NEXT_PUBLIC_SUPABASE_URL` | web, public | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | web, public | Supabase publishable key |
+| `SUPABASE_SERVICE_ROLE_KEY` | web, **secret** | Server-side access to the queue |
+| `OWNER_REF_SALT` | web, **secret** | Salt for `ownerRef`. Never change it once real data exists |
+| `RELAYER_PRIVATE_KEY` | web, **secret** | Key of the relayer wallet |
+| `RELAYER_RPC_URL` | web, secret | Optional RPC for sending relayer transactions |
+| `CRON_SECRET` | web, **secret** | Bearer token required by `/api/cron/anchor` |
+| `DEPLOYER_PRIVATE_KEY` | contracts, **secret** | Wallet that pays for the deployment |
+| `RELAYER_ADDRESS` | contracts | Address granted `RELAYER_ROLE` at deployment |
+
+Deployment to Base Sepolia, Supabase, and Vercel is covered step by step in [docs/deployment.md](docs/deployment.md).
+
+## Limits — what a record does and does not prove
+
+- A record proves that a file **existed** at a point in time. It does not by itself prove who created it.
+- Change a single byte and the fingerprint changes. Keep the exact original file you recorded.
+- Recording every version, from draft to final, builds a trail of your process.
+- Sphragis complements official copyright registration; it does not replace it.
+
+## Security
+
+Secrets stay out of the repository: a hook in `.githooks/` blocks `.env` files, private keys, Supabase secret keys, and
+tokens on every commit and push. To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+## Brand
+
+Logo masters, icons, colours, and usage rules are in [`brand/`](brand/README.md).
