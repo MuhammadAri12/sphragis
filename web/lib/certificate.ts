@@ -55,7 +55,7 @@ export function certificateOwnerName(displayName: string | null | undefined, ema
     const visible = Math.min(2, Math.max(1, local.length - 1));
     return `${local.slice(0, visible)}${"*".repeat(Math.max(1, local.length - visible))}@${domain}`;
   }
-  return "Pengguna Sphragis";
+  return "Sphragis user";
 }
 
 /** Sertifikat bukti waktu (PDF A4, satu halaman). */
@@ -67,7 +67,7 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
   const sansBold = await doc.embedFont(StandardFonts.HelveticaBold);
   const mono = await doc.embedFont(StandardFonts.Courier);
 
-  const title = input.title?.trim() ? input.title.trim() : "Tanpa judul";
+  const title = input.title?.trim() ? input.title.trim() : "Untitled";
   const w = formatWaktu(input.blockTime);
   const { width, height } = page.getSize();
   const left = 64;
@@ -83,10 +83,10 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
   let y = height - 96;
   page.drawText("SPHRAGIS", { x: left, y, size: 10, font: sansBold, color: SEAL });
   y -= 36;
-  page.drawText("Sertifikat Bukti Waktu", { x: left, y, size: 28, font: serif, color: INK });
+  page.drawText("Proof of Time Certificate", { x: left, y, size: 28, font: serif, color: INK });
   y -= 30;
   for (const l of wrap(
-    "Dokumen ini menyatakan bahwa file dengan sidik digital di bawah sudah tercatat di blockchain publik pada waktu yang tertera.",
+    "This document states that the file with the fingerprint below was recorded on a public blockchain at the time shown.",
     sans,
     11,
     right - left - 80
@@ -106,14 +106,14 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
     y -= 10;
   };
 
-  field("Judul karya", title, serif, 16);
-  field("Pemilik", input.ownerName);
-  field("Waktu tercatat", `${w.wib}  (${w.utc})`);
-  field("Sidik digital SHA-256", input.hash, mono, 10);
-  field("Jaringan", input.chainName);
-  field("Alamat kontrak", input.contractAddress, mono, 10);
-  if (input.txHash) field("Transaksi", input.txHash, mono, 10);
-  if (input.blockNumber !== null) field("Nomor blok", input.blockNumber.toString());
+  field("Title", title, serif, 16);
+  field("Owner", input.ownerName);
+  field("Recorded at", `${w.utc}  (${w.wib})`);
+  field("SHA-256 fingerprint", input.hash, mono, 10);
+  field("Network", input.chainName);
+  field("Contract address", input.contractAddress, mono, 10);
+  if (input.txHash) field("Transaction", input.txHash, mono, 10);
+  if (input.blockNumber !== null) field("Block number", input.blockNumber.toString());
 
   // QR ke halaman verifikasi
   const qr = await QRCode.toDataURL(input.verifyUrl, { margin: 1, width: 240, color: { dark: "#16130f", light: "#ffffff" } });
@@ -121,9 +121,9 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
   const qrSize = 110;
   page.drawImage(png, { x: left, y: 88, width: qrSize, height: qrSize });
   const note = [
-    "Pindai untuk memverifikasi langsung ke blockchain.",
-    "Sertifikat ini membuktikan file dengan hash di atas sudah ada pada waktu tersebut.",
-    "Hash tidak otomatis membuktikan siapa pencipta karya; simpan file asli yang persis sama.",
+    "Scan to verify directly against the blockchain.",
+    "This certificate proves that the file with the hash above existed at that time.",
+    "A hash does not by itself prove who created the work; keep the exact original file.",
   ];
   let ny = 88 + qrSize - 12;
   for (const n of note) {
@@ -140,17 +140,17 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
   } catch {}
   page.drawText(safe(shownUrl), { x: left + qrSize + 20, y: 92, size: 9, font: mono, color: MUTED });
 
-  doc.setTitle(safe(`Sertifikat Sphragis — ${title}`));
+  doc.setTitle(safe(`Sphragis certificate — ${title}`));
   doc.setAuthor("Sphragis");
   doc.setSubject(
     [
       `hash=${input.hash}`,
-      `waktu=${w.wib}`,
-      `utc=${w.utc}`,
-      `jaringan=${input.chainName}`,
-      `kontrak=${input.contractAddress}`,
+      `time=${w.utc}`,
+      `wib=${w.wib}`,
+      `network=${input.chainName}`,
+      `contract=${input.contractAddress}`,
       input.txHash ? `tx=${input.txHash}` : null,
-      input.blockNumber !== null ? `blok=${input.blockNumber}` : null,
+      input.blockNumber !== null ? `block=${input.blockNumber}` : null,
     ]
       .filter(Boolean)
       .join("; ")

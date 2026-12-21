@@ -29,7 +29,7 @@ describe("POST /api/works", () => {
   it("hash tidak valid → 400 dengan pesan", async () => {
     const res = await handlePostWork(req({ hash: "xyz" }), deps());
     expect(res.status).toBe(400);
-    expect((await res.json()).error).toBe("Hash harus 64 karakter heksadesimal");
+    expect((await res.json()).error).toBe("A hash must be 64 hexadecimal characters");
   });
 
   it("body bukan JSON → 400", async () => {
@@ -94,7 +94,7 @@ describe("POST /api/works", () => {
     const d = deps({ countRecent: async () => 50 });
     const res = await handlePostWork(req({ hash: HASH }), d);
     expect(res.status).toBe(429);
-    expect((await res.json()).error).toBe("Batas 50 karya per 24 jam tercapai. Coba lagi besok.");
+    expect((await res.json()).error).toBe("You have reached the limit of 50 works per 24 hours. Try again tomorrow.");
     expect(d.insertWork).not.toHaveBeenCalled();
   });
 

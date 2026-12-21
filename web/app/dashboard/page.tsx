@@ -6,16 +6,16 @@ import { supabaseConfigured } from "@/lib/supabase/config";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { WorksTable, type WorkView } from "./WorksTable";
 
-export const metadata: Metadata = { title: "Karyaku — Sphragis" };
+export const metadata: Metadata = { title: "My works — Sphragis" };
 
 async function Works() {
   const user = await currentUser();
   if (!user) {
     return (
       <div className="empty">
-        <p>Masuk untuk melihat karya yang sudah kamu catat.</p>
+        <p>Sign in to see the works you have recorded.</p>
         <Link href="/login?next=/dashboard" className="btn">
-          Masuk dengan email
+          Sign in with email
         </Link>
       </div>
     );
@@ -27,18 +27,18 @@ async function Works() {
   if (error)
     return (
       <div className="result err" role="alert">
-        <p>Gagal memuat karya: {error.message}</p>
+        <p>Could not load your works: {error.message}</p>
       </div>
     );
   return (
     <>
       <div className="account-bar">
         <span>
-          Masuk sebagai <strong>{user.email ?? "akun tanpa email"}</strong>
+          Signed in as <strong>{user.email ?? "an account without email"}</strong>
         </span>
         <form action="/auth/logout" method="post">
           <button type="submit" className="btn btn-ghost btn-sm">
-            Keluar
+            Sign out
           </button>
         </form>
       </div>
@@ -52,15 +52,15 @@ export default function DashboardPage() {
     <div className="container">
       <header className="page-head page-head-row">
         <div>
-          <h1>Karyaku</h1>
-          <p className="lead">Karya yang menunggu akan tercatat di blockchain dalam beberapa menit.</p>
+          <h1>My works</h1>
+          <p className="lead">Queued works are recorded on the blockchain within a few minutes.</p>
         </div>
-        <Link href="/catat" className="btn btn-seal">
-          Catat karya baru
+        <Link href="/record" className="btn btn-seal">
+          Record a new work
         </Link>
       </header>
       {supabaseConfigured() ? (
-        <Suspense fallback={<p className="status-line">Memuat…</p>}>
+        <Suspense fallback={<p className="status-line">Loading…</p>}>
           <Works />
         </Suspense>
       ) : (

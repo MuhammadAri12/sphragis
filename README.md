@@ -46,7 +46,7 @@ cd contracts; npm run deploy:local; npx hardhat run scripts/seed-local.js --netw
 cd web; npm run dev
 ```
 
-Buka http://localhost:3000/verifikasi. File berisi teks `abc` akan tampil "Tercatat". Tanpa Supabase, halaman
+Buka http://localhost:3000/verify. File berisi teks `abc` akan tampil "Recorded". Tanpa Supabase, halaman
 verifikasi dan tab wallet tetap jalan; login dan dashboard menampilkan pesan "Login belum aktif".
 
 ## Menyiapkan layanan (dilakukan pemilik proyek)

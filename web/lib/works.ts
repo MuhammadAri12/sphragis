@@ -28,13 +28,13 @@ const json = (body: unknown, status: number) => Response.json(body, { status });
 /** Logika POST /api/works, terpisah dari Supabase agar bisa dites. */
 export async function handlePostWork(req: Request, deps: PostWorkDeps): Promise<Response> {
   const userId = await deps.getUserId();
-  if (!userId) return json({ error: "Silakan masuk terlebih dahulu" }, 401);
+  if (!userId) return json({ error: "Please sign in first" }, 401);
 
   let body: { hash?: unknown; title?: unknown };
   try {
     body = await req.json();
   } catch {
-    return json({ error: "Format permintaan tidak valid" }, 400);
+    return json({ error: "Invalid request format" }, 400);
   }
 
   let hash: Hex32;
@@ -47,14 +47,14 @@ export async function handlePostWork(req: Request, deps: PostWorkDeps): Promise<
   const title = rawTitle ? rawTitle.slice(0, 200) : null;
 
   if ((await deps.countRecent(userId)) >= DAILY_QUOTA) {
-    return json({ error: `Batas ${DAILY_QUOTA} karya per 24 jam tercapai. Coba lagi besok.` }, 429);
+    return json({ error: `You have reached the limit of ${DAILY_QUOTA} works per 24 hours. Try again tomorrow.` }, 429);
   }
 
   let record: ChainRecord | null;
   try {
     record = await deps.lookupHash(hash);
   } catch {
-    return json({ error: "Blockchain sedang tidak bisa dihubungi. Coba lagi sebentar lagi." }, 503);
+    return json({ error: "The blockchain cannot be reached right now. Try again in a moment." }, 503);
   }
   if (record) {
     return json({ code: "ALREADY_ON_CHAIN", record, mine: record.ownerRef === ownerRefFor(userId, deps.salt) }, 409);

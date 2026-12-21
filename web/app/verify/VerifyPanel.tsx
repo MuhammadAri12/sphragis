@@ -19,7 +19,7 @@ async function resolveHash(hash: Hex32): Promise<State> {
     const record = await lookupHash(hash);
     return record ? { kind: "found", record } : { kind: "missing", hash };
   } catch {
-    return { kind: "error", message: "Tidak bisa terhubung ke blockchain. Coba lagi sebentar lagi." };
+    return { kind: "error", message: "Could not reach the blockchain. Try again in a moment." };
   }
 }
 
@@ -62,32 +62,32 @@ export function VerifyPanel({ initialHash }: { initialHash?: string }) {
 
   return (
     <div className="stack">
-      <FileHasher onHashed={(h) => check(h)} hint="File tidak di-upload. Kami hanya mencocokkan sidik digitalnya." />
+      <FileHasher onHashed={(h) => check(h)} hint="Your file is not uploaded. We only compare its fingerprint." />
       <div>
-        <label htmlFor="hash">Atau tempel hash SHA-256</label>
+        <label htmlFor="hash">Or paste a SHA-256 hash</label>
         <div className="input-row">
           <input id="hash" type="text" className="mono" value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="0x…" autoComplete="off" spellCheck={false} />
           <button className="btn" onClick={checkPasted} disabled={!pasted.trim()}>
-            Periksa
+            Check
           </button>
         </div>
       </div>
 
       <div aria-live="polite">
-        {state.kind === "checking" && <p className="status-line">Memeriksa langsung ke blockchain…</p>}
+        {state.kind === "checking" && <p className="status-line">Checking the blockchain directly…</p>}
         {state.kind === "found" && (
           <div className="result ok">
-            <h3>Tercatat</h3>
-            <p>File ini sudah tercatat di blockchain sejak waktu di bawah.</p>
+            <h3>Recorded</h3>
+            <p>This file has been recorded on the blockchain since the time below.</p>
             <RecordFacts record={state.record} />
           </div>
         )}
         {state.kind === "missing" && (
           <div className="result warn">
-            <h3>Belum pernah tercatat</h3>
+            <h3>Not recorded yet</h3>
             <p>
-              Tidak ada catatan untuk hash <span className="mono">{state.hash}</span>. Pastikan file-nya persis sama
-              (perubahan sekecil apa pun menghasilkan hash berbeda).
+              There is no record for hash <span className="mono">{state.hash}</span>. Make sure the file is exactly the same
+              (even the smallest change produces a different hash).
             </p>
           </div>
         )}

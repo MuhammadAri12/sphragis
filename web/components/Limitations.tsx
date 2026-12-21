@@ -2,11 +2,11 @@
 export function Limitations() {
   return (
     <section className="limits" aria-labelledby="limits-title">
-      <h2 id="limits-title">Yang perlu kamu tahu</h2>
+      <h2 id="limits-title">Good to know</h2>
       <ul className="marks">
-        <li>Hash membuktikan file sudah ada pada waktu tertentu, bukan otomatis membuktikan siapa penciptanya.</li>
-        <li>Ubah satu byte saja, hash-nya berbeda. Simpan file asli yang persis sama dengan yang kamu catat.</li>
-        <li>Catat setiap versi, dari draf sampai final, sebagai jejak proses kreatifmu.</li>
+        <li>A hash proves that a file existed at a certain time. It does not by itself prove who created it.</li>
+        <li>Change a single byte and the hash changes. Keep the exact original file you recorded.</li>
+        <li>Record every version, from draft to final, as a trail of your creative process.</li>
       </ul>
     </section>
   );

@@ -36,18 +36,18 @@ describe("registerWithWallet", () => {
     const hash = testHash("wallet-2");
     await registerWithWallet(hash, { config, address });
     const err = await registerWithWallet(hash, { config, address }).catch((e) => e);
-    expect(walletErrorMessage(err)).toBe("File ini sudah tercatat sebelumnya.");
+    expect(walletErrorMessage(err)).toBe("This file has already been recorded.");
   });
 });
 
 describe("walletErrorMessage", () => {
   it("wallet tidak terpasang", () => {
     const e = Object.assign(new Error("Connector not found."), { name: "ConnectorNotFoundError" });
-    expect(walletErrorMessage(e)).toBe("Tidak ada wallet di browser ini. Pasang MetaMask atau wallet lain terlebih dahulu.");
+    expect(walletErrorMessage(e)).toBe("No wallet found in this browser. Install MetaMask or another wallet first.");
   });
 
   it("pengguna menolak di wallet", () => {
     const e = Object.assign(new Error("User rejected the request."), { name: "UserRejectedRequestError" });
-    expect(walletErrorMessage(e)).toBe("Permintaan dibatalkan di wallet.");
+    expect(walletErrorMessage(e)).toBe("The request was cancelled in your wallet.");
   });
 });

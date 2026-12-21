@@ -7,17 +7,17 @@ import { AccountRegister } from "./AccountRegister";
 import { CatatTabs } from "./CatatTabs";
 import { WalletRegister } from "./WalletRegister";
 
-export const metadata: Metadata = { title: "Catat karya — Sphragis" };
+export const metadata: Metadata = { title: "Record a work — Sphragis" };
 
 async function Panel() {
   const user = await currentUser();
   if (!user) {
     return (
       <div className="sheet stack">
-        <p className="sheet-title">Masuk dulu</p>
-        <p style={{ margin: 0 }}>Masuk dengan email untuk mencatat karya. Kamu tidak perlu wallet atau kripto.</p>
-        <Link href="/login?next=/catat" className="btn">
-          Masuk dengan email
+        <p className="sheet-title">Sign in first</p>
+        <p style={{ margin: 0 }}>Sign in with your email to record a work. No wallet or crypto needed.</p>
+        <Link href="/login?next=/record" className="btn">
+          Sign in with email
         </Link>
       </div>
     );
@@ -29,14 +29,14 @@ export default function CatatPage() {
   return (
     <div className="container">
       <header className="page-head">
-        <h1>Catat karya</h1>
-        <p className="lead">Pilih file desain, tulisan, atau kode. Sidik digitalnya dicatat ke blockchain beserta waktunya.</p>
+        <h1>Record a work</h1>
+        <p className="lead">Choose a design, text, or code file. Its fingerprint is recorded on a blockchain together with the time.</p>
       </header>
       <div className="split">
-        <section aria-label="Formulir pencatatan">
+        <section aria-label="Recording form">
           <CatatTabs
             account={
-              <Suspense fallback={<p className="status-line">Memuat…</p>}>
+              <Suspense fallback={<p className="status-line">Loading…</p>}>
                 <Panel />
               </Suspense>
             }

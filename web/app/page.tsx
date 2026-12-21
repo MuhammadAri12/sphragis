@@ -6,72 +6,72 @@ import { SphragisMark } from "@/components/SphragisMark";
 
 const steps = [
   {
-    title: "Pilih file",
-    body: "Desain, tulisan, atau kode. Sidik digitalnya dihitung di perangkatmu. File-nya sendiri tidak pernah di-upload.",
+    title: "Choose a file",
+    body: "A design, a manuscript, or code. Its fingerprint is calculated on your device. The file itself is never uploaded.",
   },
   {
-    title: "Dicatat ke blockchain",
-    body: "Sidik digital itu ditulis ke blockchain publik bersama waktunya. Biaya jaringan kami tanggung, kamu tidak perlu wallet.",
+    title: "Recorded on a blockchain",
+    body: "The fingerprint is written to a public blockchain together with the time. We cover the network fee, so you don't need a wallet.",
   },
   {
-    title: "Periksa kapan saja",
-    body: "Siapa pun bisa mencocokkan file aslimu dengan catatannya, bahkan kalau situs ini suatu hari tutup.",
+    title: "Check it any time",
+    body: "Anyone can match your original file against its record, even if this site shuts down one day.",
   },
 ];
 
 const people = [
   {
-    who: "Desainer",
-    file: "logo-kopi-senja-v3.ai",
-    body: "Catat setiap draf sebelum dikirim ke klien. Kalau desain yang ditolak muncul di tempat lain, tanggalnya ada di tanganmu.",
+    who: "Designers",
+    file: "harbour-coffee-logo-v3.ai",
+    body: "Record every draft before sending it to a client. If a rejected design turns up somewhere else, you hold the date.",
   },
   {
-    who: "Penulis",
-    file: "naskah-bab-07.docx",
-    body: "Catat naskah sebelum dikirim ke penerbit, lomba, atau pembaca awal.",
+    who: "Writers",
+    file: "manuscript-chapter-07.docx",
+    body: "Record a manuscript before sending it to a publisher, a contest, or early readers.",
   },
   {
-    who: "Ilustrator",
-    file: "sketsa-sampul-final.png",
-    body: "Sketsa, warna, final. Tiap tahap punya waktunya sendiri, jadi proses kerjamu ikut terekam.",
+    who: "Illustrators",
+    file: "cover-sketch-final.png",
+    body: "Sketch, colour, final. Each stage gets its own timestamp, so your process is on record too.",
   },
   {
-    who: "Programmer",
-    file: "rilis-1.4.0.zip",
-    body: "Catat kode sumber sebelum dibuka ke publik atau diserahkan ke klien.",
+    who: "Developers",
+    file: "release-1.4.0.zip",
+    body: "Record your source code before making it public or handing it over to a client.",
   },
 ];
 
 const trail = [
-  { date: "3 Mar", time: "09.12", what: "Sketsa pensil", note: "sampul-sketsa.jpg" },
-  { date: "7 Mar", time: "21.40", what: "Versi warna", note: "sampul-warna.psd" },
-  { date: "12 Mar", time: "16.05", what: "Final dikirim ke penerbit", note: "sampul-final.pdf" },
+  { date: "3 Mar", time: "02:12", what: "Pencil sketch", note: "cover-sketch.jpg" },
+  { date: "7 Mar", time: "14:40", what: "Colour version", note: "cover-colour.psd" },
+  { date: "12 Mar", time: "09:05", what: "Final sent to the publisher", note: "cover-final.pdf" },
 ];
 
 const faq = [
   {
-    q: "Apakah file saya di-upload?",
-    a: "Tidak. Sidik digitalnya dihitung di browsermu, dan hanya 64 karakter itu yang dikirim. File-nya tetap di perangkatmu.",
+    q: "Is my file uploaded?",
+    a: "No. The fingerprint is calculated in your browser, and only those 64 characters are sent. The file stays on your device.",
   },
   {
-    q: "Bisakah orang lain melihat karyaku dari catatan ini?",
-    a: "Tidak. Sidik digital tidak bisa diubah balik menjadi file. Orang hanya bisa memeriksa kecocokan kalau mereka sudah memegang file yang sama.",
+    q: "Can other people see my work from the record?",
+    a: "No. A fingerprint cannot be turned back into a file. People can only check for a match if they already hold the same file.",
   },
   {
-    q: "Berapa biayanya?",
-    a: "Gratis lewat akun email; biaya jaringan kami yang tanggung. Kalau kamu memakai wallet sendiri, kamu membayar biaya jaringannya sendiri.",
+    q: "How much does it cost?",
+    a: "It is free with an email account; we pay the network fee. If you use your own wallet, you pay the network fee yourself.",
   },
   {
-    q: "Bagaimana kalau Sphragis tutup?",
-    a: "Catatannya ada di blockchain publik, bukan di server kami. Siapa pun bisa menghitung SHA-256 file aslimu dengan alat apa saja lalu mencarinya di blockchain.",
+    q: "What happens if Sphragis shuts down?",
+    a: "The records live on a public blockchain, not on our servers. Anyone can compute the SHA-256 of your original file with any tool and look it up on the blockchain.",
   },
   {
-    q: "Apakah ini bukti yang sah di pengadilan?",
-    a: "Ini bukti pendukung: kapan sebuah file sudah ada, dan bahwa isinya tidak berubah sejak itu. Seberapa besar bobotnya tergantung aturan di negaramu.",
+    q: "Will this hold up in court?",
+    a: "It is supporting evidence: when a file existed, and that its contents have not changed since. How much weight it carries depends on the rules where you live.",
   },
   {
-    q: "Saya mengedit file sedikit. Apakah masih cocok?",
-    a: "Tidak. Satu byte berubah, sidik digitalnya berubah total. Catat versi barunya juga; jejak versi justru memperkuat buktimu.",
+    q: "I edited my file slightly. Does it still match?",
+    a: "No. Change one byte and the fingerprint changes completely. Record the new version too; a trail of versions makes your proof stronger.",
   },
 ];
 
@@ -79,7 +79,7 @@ const faq = [
 const SAMPLE_HASH = "0xba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
 export default async function Home() {
-  const qr = await QRCode.toString(`/verifikasi?hash=${SAMPLE_HASH}`, {
+  const qr = await QRCode.toString(`/verify?hash=${SAMPLE_HASH}`, {
     type: "svg",
     margin: 0,
     color: { dark: "#16130f", light: "#0000" },
@@ -90,29 +90,29 @@ export default async function Home() {
       <div className="container">
         <section className="hero">
           <div>
-            <p className="eyebrow">Segel untuk karyamu</p>
-            <h1>Bukti bahwa karyamu ada lebih dulu.</h1>
+            <p className="eyebrow">A seal for your work</p>
+            <h1>Proof that your work came first.</h1>
             <p className="lead">
-              Catat sidik digital desain, tulisan, atau kodemu ke blockchain beserta waktunya. Kalau suatu hari karyamu
-              dijiplak, kamu punya bukti yang tidak bisa diubah siapa pun, termasuk kami.
+              Record the fingerprint of your designs, writing, or code on a blockchain, together with the time. If your
+              work is ever copied, you have proof that nobody can alter, not even us.
             </p>
             <div className="actions">
-              <Link href="/catat" className="btn btn-seal">
-                Catat karya
+              <Link href="/record" className="btn btn-seal">
+                Record a work
               </Link>
-              <Link href="/verifikasi" className="btn btn-ghost">
-                Verifikasi file
+              <Link href="/verify" className="btn btn-ghost">
+                Verify a file
               </Link>
             </div>
-            <p className="hero-note">Gratis lewat akun email. Tanpa wallet, tanpa kripto.</p>
+            <p className="hero-note">Free with an email account. No wallet, no crypto.</p>
           </div>
           <HashDemo />
         </section>
 
-        <section className="section" aria-labelledby="cara-kerja">
+        <section className="section" aria-labelledby="how-it-works">
           <div className="section-head">
-            <h2 id="cara-kerja">Tiga langkah, satu bukti.</h2>
-            <p>Tidak ada yang perlu dipasang. Cukup file aslimu dan satu menit.</p>
+            <h2 id="how-it-works">Three steps, one proof.</h2>
+            <p>Nothing to install. All you need is your original file and a minute.</p>
           </div>
           <ol className="steps">
             {steps.map((s, i) => (
@@ -125,10 +125,10 @@ export default async function Home() {
           </ol>
         </section>
 
-        <section className="section" aria-labelledby="untuk-siapa">
+        <section className="section" aria-labelledby="who">
           <div className="section-head">
-            <h2 id="untuk-siapa">Untuk siapa pun yang membuat sesuatu.</h2>
-            <p>Apa pun bentuk filenya, yang dicatat sama: sidik digital dan waktunya.</p>
+            <h2 id="who">For anyone who makes things.</h2>
+            <p>Whatever the file, what gets recorded is the same: its fingerprint and the time.</p>
           </div>
           <ul className="people">
             {people.map((p) => (
@@ -141,19 +141,16 @@ export default async function Home() {
           </ul>
         </section>
 
-        <section className="section" aria-labelledby="jejak">
+        <section className="section" aria-labelledby="trail">
           <div className="section-head">
-            <h2 id="jejak">Jejak versi menceritakan prosesnya.</h2>
-            <p>
-              Satu catatan membuktikan tanggal. Beberapa catatan berurutan menunjukkan bahwa karya itu tumbuh di
-              tanganmu.
-            </p>
+            <h2 id="trail">A trail of versions tells the story.</h2>
+            <p>One record proves a date. Several records in a row show that the work grew in your hands.</p>
           </div>
-          <ol className="trail" aria-label="Contoh jejak versi sebuah sampul buku">
+          <ol className="trail" aria-label="Example version trail for a book cover">
             {trail.map((t) => (
               <li key={t.what}>
                 <time>
-                  <strong>{t.date}</strong> {t.time}
+                  <strong>{t.date}</strong> {t.time} UTC
                 </time>
                 <h3>{t.what}</h3>
                 <span className="file-tag">{t.note}</span>
@@ -163,58 +160,58 @@ export default async function Home() {
               <time>
                 <strong>15 Apr</strong>
               </time>
-              <h3>Sampul mirip muncul di toko daring</h3>
-              <p>Kamu tunjukkan tiga catatan di atas. Siapa yang lebih dulu, jelas.</p>
+              <h3>A similar cover shows up in an online shop</h3>
+              <p>You show the three records above. Who came first is clear.</p>
             </li>
           </ol>
         </section>
 
-        <section className="section cert-section" aria-labelledby="sertifikat">
+        <section className="section cert-section" aria-labelledby="certificate">
           <div className="cert-copy">
-            <h2 id="sertifikat">Sertifikat yang bisa diperiksa siapa saja.</h2>
+            <h2 id="certificate">A certificate anyone can check.</h2>
             <p>
-              Setiap karya yang tercatat bisa diunduh sebagai sertifikat PDF. Kode QR-nya membuka halaman verifikasi,
-              jadi penerima tidak perlu memercayai kamu ataupun kami: mereka memeriksa langsung ke blockchain.
+              Every recorded work can be downloaded as a PDF certificate. Its QR code opens the verification page, so the
+              recipient doesn&apos;t have to trust you or us: they check the blockchain directly.
             </p>
             <ul className="marks">
-              <li>Judul, nama, dan waktu tercatat dalam WIB dan UTC</li>
-              <li>Sidik digital, alamat kontrak, dan nomor transaksi</li>
-              <li>Bisa dicetak atau dilampirkan ke email</li>
+              <li>Title, name, and recording time in UTC</li>
+              <li>Fingerprint, contract address, and transaction number</li>
+              <li>Ready to print or attach to an email</li>
             </ul>
           </div>
-          <figure className="cert" aria-label="Contoh sertifikat">
+          <figure className="cert" aria-label="Sample certificate">
             <div className="cert-top">
               <span className="cert-brand">Sphragis</span>
               <SphragisMark size={52} className="cert-mark" />
             </div>
-            <p className="cert-title">Sertifikat Bukti Waktu</p>
+            <p className="cert-title">Proof of Time Certificate</p>
             <dl className="cert-fields">
               <div>
-                <dt>Judul karya</dt>
-                <dd className="cert-work">Sampul buku “Senja di Braga”</dd>
+                <dt>Title</dt>
+                <dd className="cert-work">Book cover “Harbour at Dusk”</dd>
               </div>
               <div>
-                <dt>Waktu tercatat</dt>
-                <dd>12 Mar 2026 16.05 WIB</dd>
+                <dt>Recorded at</dt>
+                <dd>12 Mar 2026, 09:05 UTC</dd>
               </div>
               <div>
-                <dt>Sidik digital</dt>
+                <dt>Fingerprint</dt>
                 <dd className="mono">{SAMPLE_HASH}</dd>
               </div>
             </dl>
             <div className="cert-foot">
               <span className="cert-qr" aria-hidden dangerouslySetInnerHTML={{ __html: qr }} />
-              <span>Pindai untuk memeriksa catatan ini di blockchain.</span>
+              <span>Scan to check this record on the blockchain.</span>
             </div>
-            <figcaption className="cert-sample">Contoh</figcaption>
+            <figcaption className="cert-sample">Sample</figcaption>
           </figure>
         </section>
 
         <section className="section" aria-labelledby="faq">
           <div className="faq-grid">
             <div>
-              <h2 id="faq">Yang sering ditanyakan.</h2>
-              <p className="muted">Belum terjawab? Coba catat satu file dulu. Semuanya terlihat dalam satu menit.</p>
+              <h2 id="faq">Common questions.</h2>
+              <p className="muted">Still unsure? Record one file. You will see how it all works in a minute.</p>
             </div>
             <div className="faq">
               {faq.map((f) => (
@@ -227,28 +224,28 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="honest" aria-labelledby="batasan">
+        <section className="honest" aria-labelledby="limits">
           <div>
-            <h2 id="batasan">Pelengkap, bukan pengganti pendaftaran resmi.</h2>
+            <h2 id="limits">A complement to official registration, not a replacement.</h2>
             <p>
-              Di sebagian besar negara, hak cipta lahir otomatis begitu karya diwujudkan. Sphragis memberimu bukti waktu
-              yang cepat, murah, dan bisa diperiksa siapa saja, dari negara mana pun. Kalau negaramu punya kantor
-              pendaftaran hak cipta, mendaftar di sana tetap memberi perlindungan terkuat.
+              In most countries, copyright exists automatically as soon as a work is created. Sphragis gives you proof of
+              time that is fast, cheap, and checkable by anyone, from anywhere. If your country has a copyright
+              registration office, registering there still gives you the strongest protection.
             </p>
           </div>
           <Limitations />
         </section>
       </div>
 
-      <section className="closing" aria-labelledby="penutup">
+      <section className="closing" aria-labelledby="closing">
         <div className="container closing-inner">
           <SphragisMark size={88} className="closing-mark" />
           <div>
-            <h2 id="penutup">Karya berikutnya, catat sebelum dibagikan.</h2>
-            <p>Satu menit sekarang bisa menghemat perdebatan panjang nanti.</p>
+            <h2 id="closing">Your next piece: record it before you share it.</h2>
+            <p>One minute now can save a long argument later.</p>
           </div>
-          <Link href="/catat" className="btn btn-wax">
-            Catat karya
+          <Link href="/record" className="btn btn-wax">
+            Record a work
           </Link>
         </div>
       </section>

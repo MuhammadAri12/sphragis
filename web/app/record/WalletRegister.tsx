@@ -31,7 +31,7 @@ export function WalletRegister() {
       const rec = await lookupHash(hash);
       setState(rec ? { kind: "exists", record: rec } : { kind: "ready", hash, fileName: file.name });
     } catch {
-      setState({ kind: "error", message: "Tidak bisa terhubung ke blockchain. Coba lagi." });
+      setState({ kind: "error", message: "Could not reach the blockchain. Try again." });
     }
   }
 
@@ -56,50 +56,50 @@ export function WalletRegister() {
       txHash: s.txHash,
       chainName: chain.name,
       contractAddress: KARYA_REGISTRY.address,
-      verifyUrl: `${window.location.origin}/verifikasi?hash=${s.record.hash}`,
+      verifyUrl: `${window.location.origin}/verify?hash=${s.record.hash}`,
     });
-    downloadPdf(bytes, `sertifikat-${s.record.hash.slice(2, 10)}.pdf`);
+    downloadPdf(bytes, `certificate-${s.record.hash.slice(2, 10)}.pdf`);
   }
 
   return (
     <div className="stack">
       <p className="muted small" style={{ margin: 0 }}>
-        Tanpa akun. Kamu menandatangani transaksi sendiri dan membayar biaya jaringan dari wallet ({chain.name}). Pencatatnya
-        adalah alamat wallet-mu.
+        No account needed. You sign the transaction yourself and pay the network fee from your wallet ({chain.name}). The
+        recorder is your wallet address.
       </p>
       <FileHasher onHashed={onHashed} />
       {state.kind === "ready" && (
         <div className="sheet stack">
           <div>
-            <p className="sheet-title" style={{ marginBottom: 8 }}>Sidik digital (SHA-256)</p>
+            <p className="sheet-title" style={{ marginBottom: 8 }}>Fingerprint (SHA-256)</p>
             <div className="hash-out">{state.hash}</div>
           </div>
           <div>
-            <label htmlFor="wtitle">Judul untuk sertifikat <span className="muted" style={{ fontWeight: 400 }}>(opsional)</span></label>
+            <label htmlFor="wtitle">Title for the certificate <span className="muted" style={{ fontWeight: 400 }}>(optional)</span></label>
             <input id="wtitle" aria-describedby="wtitle-hint" type="text" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={state.fileName} />
-            <span id="wtitle-hint" className="hint">Hanya dicetak di sertifikat, tidak ditulis ke blockchain.</span>
+            <span id="wtitle-hint" className="hint">Only printed on the certificate. It is not written to the blockchain.</span>
           </div>
           <button className="btn btn-seal btn-block" onClick={() => submit(state.hash)}>
-            Catat dengan wallet
+            Record with wallet
           </button>
         </div>
       )}
       <div aria-live="polite">
-        {state.kind === "checking" && <p className="status-line">Memeriksa blockchain…</p>}
-        {state.kind === "signing" && <p className="status-line">Konfirmasi transaksi di wallet-mu, lalu tunggu sebentar…</p>}
+        {state.kind === "checking" && <p className="status-line">Checking the blockchain…</p>}
+        {state.kind === "signing" && <p className="status-line">Confirm the transaction in your wallet, then wait a moment…</p>}
         {state.kind === "exists" && (
           <div className="result warn">
-            <h3>Sudah tercatat</h3>
-            <p>File yang persis sama sudah tercatat sejak {formatWaktu(state.record.timestamp).wib}. Pencatatan pertama yang berlaku.</p>
+            <h3>Already recorded</h3>
+            <p>The exact same file was recorded on {formatWaktu(state.record.timestamp).utc}. The first record is the one that counts.</p>
             <RecordFacts record={state.record} />
           </div>
         )}
         {state.kind === "done" && (
           <div className="result ok">
-            <h3>Tercatat</h3>
+            <h3>Recorded</h3>
             <RecordFacts record={state.record} txHash={state.txHash} />
             <button className="btn" style={{ marginTop: 20 }} onClick={() => certificate(state)}>
-              Unduh sertifikat
+              Download certificate
             </button>
           </div>
         )}

@@ -13,5 +13,5 @@ export async function GET(request: NextRequest) {
     const { error } = await (await supabaseServer()).auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(next, url.origin));
   }
-  return NextResponse.redirect(new URL("/login?gagal=1", url.origin));
+  return NextResponse.redirect(new URL("/login?failed=1", url.origin));
 }

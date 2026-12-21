@@ -23,8 +23,8 @@ export async function hashFile(file: Blob, onProgress?: (fraction: number) => vo
 export function normalizeHash(input: string): Hex32 {
   let s = input.replace(/\s+/g, "").toLowerCase();
   if (s.startsWith("0x")) s = s.slice(2);
-  if (!/^[0-9a-f]{64}$/.test(s)) throw new Error("Hash harus 64 karakter heksadesimal");
-  if (/^0{64}$/.test(s)) throw new Error("Hash nol tidak valid");
+  if (!/^[0-9a-f]{64}$/.test(s)) throw new Error("A hash must be 64 hexadecimal characters");
+  if (/^0{64}$/.test(s)) throw new Error("An all-zero hash is not valid");
   return `0x${s}`;
 }
 

@@ -56,18 +56,18 @@ export function FileHasher({ onHashed, hint }: Props) {
           <path d="M14 3v4h4" />
           <path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5" />
         </svg>
-        <strong>{name ?? "Pilih file atau seret ke sini"}</strong>
+        <strong>{name ?? "Choose a file or drop it here"}</strong>
         <span id="drop-hint" className="hint">
-          {hint ?? "File tidak di-upload. Sidik digitalnya dihitung di perangkatmu."}
+          {hint ?? "Your file is not uploaded. Its fingerprint is calculated on your device."}
         </span>
         <input ref={input} type="file" hidden onChange={(e) => handle(e.target.files?.[0])} />
       </div>
       {pct !== null && (
         <div aria-live="polite">
-          <div className="progress" role="progressbar" aria-label="Menghitung sidik digital" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+          <div className="progress" role="progressbar" aria-label="Calculating fingerprint" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
             <span style={{ width: `${pct}%` }} />
           </div>
-          <span className="hint">Menghitung sidik digital… {pct}%</span>
+          <span className="hint">Calculating fingerprint… {pct}%</span>
         </div>
       )}
     </div>

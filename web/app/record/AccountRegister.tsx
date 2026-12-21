@@ -34,9 +34,9 @@ export function AccountRegister() {
       if (res.status === 201) setState({ kind: "queued" });
       else if (body.code === "ALREADY_ON_CHAIN") setState({ kind: "on-chain", record: body.record, mine: body.mine });
       else if (body.code === "ALREADY_QUEUED") setState({ kind: "already-queued" });
-      else setState({ kind: "error", message: body.error ?? "Terjadi kesalahan. Coba lagi." });
+      else setState({ kind: "error", message: body.error ?? "Something went wrong. Try again." });
     } catch {
-      setState({ kind: "error", message: "Tidak bisa terhubung ke server. Coba lagi." });
+      setState({ kind: "error", message: "Could not reach the server. Try again." });
     }
   }
 
@@ -46,43 +46,43 @@ export function AccountRegister() {
       {state.kind === "ready" && (
         <div className="sheet stack">
           <div>
-            <p className="sheet-title" style={{ marginBottom: 8 }}>Sidik digital (SHA-256)</p>
+            <p className="sheet-title" style={{ marginBottom: 8 }}>Fingerprint (SHA-256)</p>
             <div className="hash-out">{state.hash}</div>
           </div>
           <div>
-            <label htmlFor="title">Judul karya <span className="muted" style={{ fontWeight: 400 }}>(opsional)</span></label>
+            <label htmlFor="title">Title <span className="muted" style={{ fontWeight: 400 }}>(optional)</span></label>
             <input id="title" aria-describedby="title-hint" type="text" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={state.fileName} />
-            <span id="title-hint" className="hint">Hanya disimpan untuk daftarmu, tidak ditulis ke blockchain.</span>
+            <span id="title-hint" className="hint">Only saved to your list. It is not written to the blockchain.</span>
           </div>
           <button className="btn btn-seal btn-block" onClick={() => submit(state.hash)}>
-            Catat karya ini
+            Record this work
           </button>
         </div>
       )}
       <div aria-live="polite">
-        {state.kind === "sending" && <p className="status-line">Mengirim…</p>}
+        {state.kind === "sending" && <p className="status-line">Sending…</p>}
         {state.kind === "queued" && (
           <div className="result ok">
-            <h3>Masuk antrean</h3>
+            <h3>Queued</h3>
             <p>
-              Karyamu akan tercatat di blockchain dalam beberapa menit. Pantau statusnya di <Link href="/dashboard">Karyaku</Link>.
+              Your work will be recorded on the blockchain within a few minutes. Follow its status in <Link href="/dashboard">My works</Link>.
             </p>
           </div>
         )}
         {state.kind === "already-queued" && (
           <div className="result warn">
             <p>
-              Kamu sudah pernah mengirim file ini. Lihat di <Link href="/dashboard">Karyaku</Link>.
+              You have already sent this file. See it in <Link href="/dashboard">My works</Link>.
             </p>
           </div>
         )}
         {state.kind === "on-chain" && (
           <div className={`result ${state.mine ? "ok" : "warn"}`}>
-            <h3>{state.mine ? "Sudah tercatat atas namamu" : "Sudah tercatat oleh pihak lain"}</h3>
+            <h3>{state.mine ? "Already recorded by you" : "Already recorded by someone else"}</h3>
             <p>
               {state.mine
-                ? "File ini sudah tercatat sebelumnya lewat akunmu."
-                : `File yang persis sama sudah tercatat sejak ${formatWaktu(state.record.timestamp).wib} oleh pihak lain. Pencatatan pertama yang berlaku.`}
+                ? "This file was already recorded through your account."
+                : `The exact same file was recorded by someone else on ${formatWaktu(state.record.timestamp).utc}. The first record is the one that counts.`}
             </p>
             <RecordFacts record={state.record} />
           </div>

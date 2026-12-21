@@ -39,12 +39,12 @@ describe("normalizeHash", () => {
   });
 
   it("menolak input yang bukan 64 heksadesimal", () => {
-    expect(() => normalizeHash("xyz")).toThrow("Hash harus 64 karakter heksadesimal");
-    expect(() => normalizeHash(ABC.slice(0, 65))).toThrow("Hash harus 64 karakter heksadesimal");
-    expect(() => normalizeHash(ABC.slice(0, -1) + "g")).toThrow("Hash harus 64 karakter heksadesimal");
+    expect(() => normalizeHash("xyz")).toThrow("A hash must be 64 hexadecimal characters");
+    expect(() => normalizeHash(ABC.slice(0, 65))).toThrow("A hash must be 64 hexadecimal characters");
+    expect(() => normalizeHash(ABC.slice(0, -1) + "g")).toThrow("A hash must be 64 hexadecimal characters");
   });
 
   it("menolak hash nol (tidak bisa dicatat di kontrak)", () => {
-    expect(() => normalizeHash("0".repeat(64))).toThrow("Hash nol tidak valid");
+    expect(() => normalizeHash("0".repeat(64))).toThrow("An all-zero hash is not valid");
   });
 });

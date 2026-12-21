@@ -22,11 +22,11 @@ export type WorkView = {
 };
 
 const LABEL: Record<WorkStatus, string> = {
-  pending: "Menunggu",
-  submitting: "Menunggu",
-  anchored: "Tercatat",
-  duplicate: "Sudah dicatat pihak lain",
-  failed: "Gagal",
+  pending: "Queued",
+  submitting: "Queued",
+  anchored: "Recorded",
+  duplicate: "Recorded by someone else",
+  failed: "Failed",
 };
 
 const NAME_KEY = "notaris-karya:nama-sertifikat";
@@ -58,9 +58,9 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
         txHash: w.tx_hash,
         chainName: chain.name,
         contractAddress: KARYA_REGISTRY.address,
-        verifyUrl: `${window.location.origin}/verifikasi?hash=${w.hash}`,
+        verifyUrl: `${window.location.origin}/verify?hash=${w.hash}`,
       });
-      downloadPdf(bytes, `sertifikat-${w.hash.slice(2, 10)}.pdf`);
+      downloadPdf(bytes, `certificate-${w.hash.slice(2, 10)}.pdf`);
     } finally {
       setBusy(null);
     }
@@ -69,9 +69,9 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
   if (works.length === 0) {
     return (
       <div className="empty">
-        <p>Belum ada karya yang kamu catat.</p>
-        <Link href="/catat" className="btn btn-seal">
-          Catat karya pertamamu
+        <p>You have not recorded any works yet.</p>
+        <Link href="/record" className="btn btn-seal">
+          Record your first work
         </Link>
       </div>
     );
@@ -80,7 +80,7 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
   return (
     <div>
       <div className="works-toolbar">
-        <label htmlFor="certname">Nama di sertifikat</label>
+        <label htmlFor="certname">Name on certificates</label>
         <input
           id="certname"
           type="text"
@@ -92,30 +92,30 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
           placeholder={ownerName}
         />
         <span id="certname-hint" className="hint">
-          Kosongkan untuk memakai email yang disamarkan. Disimpan di browser ini saja.
+          Leave empty to use your masked email. Saved in this browser only.
         </span>
       </div>
 
-      <ul className="works" aria-label="Daftar karya">
+      <ul className="works" aria-label="Your works">
         {works.map((w) => {
           const tx = w.tx_hash ? explorerTxUrl(w.tx_hash) : null;
           const status = w.status === "submitting" ? "pending" : w.status;
           return (
             <li key={w.id} className="work">
               <div>
-                <h3 className="work-title">{w.title ?? <span className="untitled">Tanpa judul</span>}</h3>
+                <h3 className="work-title">{w.title ?? <span className="untitled">Untitled</span>}</h3>
                 <div className="work-meta">
-                  <span>{w.block_time ? formatWaktu(new Date(w.block_time).getTime() / 1000).wib : sentLabel(w.created_at)}</span>
+                  <span>{w.block_time ? formatWaktu(new Date(w.block_time).getTime() / 1000).utc : sentLabel(w.created_at)}</span>
                   <button
                     type="button"
                     className="work-hash"
-                    aria-label={copied === w.id ? "Hash tersalin" : `Salin hash ${w.hash}`}
+                    aria-label={copied === w.id ? "Hash copied" : `Copy hash ${w.hash}`}
                     onClick={() => {
                       navigator.clipboard.writeText(w.hash);
                       setCopied(w.id);
                     }}
                   >
-                    {copied === w.id ? "Tersalin" : shortHash(w.hash)}
+                    {copied === w.id ? "Copied" : shortHash(w.hash)}
                   </button>
                 </div>
               </div>
@@ -123,15 +123,15 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
                 <span className={`chip ${status}`}>{LABEL[w.status]}</span>
                 {tx && (
                   <a href={tx} target="_blank" rel="noreferrer">
-                    Transaksi
+                    Transaction
                   </a>
                 )}
-                {w.status === "duplicate" && <Link href={`/verifikasi?hash=${w.hash}`}>Lihat catatan</Link>}
+                {w.status === "duplicate" && <Link href={`/verify?hash=${w.hash}`}>View record</Link>}
               </div>
               <div className="work-action">
                 {w.status === "anchored" && (
                   <button className="btn btn-ghost btn-sm" disabled={busy === w.id} onClick={() => certificate(w)}>
-                    {busy === w.id ? "Membuat…" : "Unduh sertifikat"}
+                    {busy === w.id ? "Creating…" : "Download certificate"}
                   </button>
                 )}
               </div>

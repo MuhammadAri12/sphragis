@@ -11,7 +11,7 @@ const base: CertificateInput = {
   txHash: "0x" + "cd".repeat(32) as `0x${string}`,
   chainName: "Base Sepolia",
   contractAddress: "0x5FbDB2315678afecb367f032d93F642f64180aa3",
-  verifyUrl: "https://notaris.example/verifikasi?hash=0xba78",
+  verifyUrl: "https://notaris.example/verify?hash=0xba78",
 };
 
 describe("buildCertificate", () => {
@@ -22,16 +22,16 @@ describe("buildCertificate", () => {
     expect(doc.getPageCount()).toBe(1);
     const { width, height } = doc.getPage(0).getSize();
     expect([Math.round(width), Math.round(height)]).toEqual([595, 842]);
-    expect(doc.getTitle()).toBe("Sertifikat Sphragis — Logo Kopi Senja");
+    expect(doc.getTitle()).toBe("Sphragis certificate — Logo Kopi Senja");
     const subject = doc.getSubject()!;
     expect(subject).toContain(base.hash);
     expect(subject).toContain(base.txHash);
-    expect(subject).toContain("21 Des 2025 13.53.20 WIB");
+    expect(subject).toContain("21 Dec 2025, 06:53:20 UTC");
   });
 
   it('judul null ditampilkan "Tanpa judul"', async () => {
     const doc = await PDFDocument.load(await buildCertificate({ ...base, title: null }));
-    expect(doc.getTitle()).toBe("Sertifikat Sphragis — Tanpa judul");
+    expect(doc.getTitle()).toBe("Sphragis certificate — Untitled");
   });
 
   it("karakter di luar font standar (emoji, aksara non-Latin) tidak membuat PDF gagal", async () => {
@@ -56,6 +56,6 @@ describe("certificateOwnerName", () => {
   });
 
   it("tanpa nama dan email → label umum", () => {
-    expect(certificateOwnerName(null, null)).toBe("Pengguna Sphragis");
+    expect(certificateOwnerName(null, null)).toBe("Sphragis user");
   });
 });

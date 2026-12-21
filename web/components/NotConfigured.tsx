@@ -1,9 +1,9 @@
 export function NotConfigured() {
   return (
     <div className="result warn">
-      <h3>Login belum aktif</h3>
+      <h3>Sign-in is not set up yet</h3>
       <p>
-        Isi <code>NEXT_PUBLIC_SUPABASE_URL</code> dan <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> di{" "}
+        Fill in <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> in{" "}
         <code>web/.env.local</code>.
       </p>
     </div>

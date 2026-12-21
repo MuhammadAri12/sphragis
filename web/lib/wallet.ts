@@ -50,11 +50,11 @@ export function walletErrorMessage(err: unknown): string {
   const text = chainOf.map((x) => String((x as Error)?.message ?? "")).join(" ");
 
   if (has((x) => x.name === "ConnectorNotFoundError" || x.name === "ProviderNotFoundError"))
-    return "Tidak ada wallet di browser ini. Pasang MetaMask atau wallet lain terlebih dahulu.";
+    return "No wallet found in this browser. Install MetaMask or another wallet first.";
   if (has((x) => x.name === "UserRejectedRequestError") || /user rejected|user denied/i.test(text))
-    return "Permintaan dibatalkan di wallet.";
+    return "The request was cancelled in your wallet.";
   if (has((x) => (x.data as { errorName?: string } | undefined)?.errorName === "AlreadyRegisteredError") || text.includes("AlreadyRegisteredError"))
-    return "File ini sudah tercatat sebelumnya.";
-  if (/insufficient funds/i.test(text)) return "Saldo wallet tidak cukup untuk biaya jaringan.";
-  return "Pencatatan lewat wallet gagal. Coba lagi.";
+    return "This file has already been recorded.";
+  if (/insufficient funds/i.test(text)) return "Your wallet balance is too low to pay the network fee.";
+  return "Recording with your wallet failed. Try again.";
 }

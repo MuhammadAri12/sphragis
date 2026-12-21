@@ -22,9 +22,9 @@ export function LoginForm({ next, failed }: { next: string; failed: boolean }) {
   if (state === "sent") {
     return (
       <div className="result ok">
-        <h3>Cek emailmu</h3>
+        <h3>Check your email</h3>
         <p>
-          Kami mengirim tautan masuk ke <strong>{email}</strong>. Buka tautan itu di perangkat ini.
+          We sent a sign-in link to <strong>{email}</strong>. Open that link on this device.
         </p>
       </div>
     );
@@ -34,14 +34,14 @@ export function LoginForm({ next, failed }: { next: string; failed: boolean }) {
     <form onSubmit={submit} className="stack">
       <div>
         <label htmlFor="email">Email</label>
-        <input id="email" type="email" inputMode="email" required autoComplete="email" placeholder="nama@contoh.id" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input id="email" type="email" inputMode="email" required autoComplete="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
       <button className="btn btn-seal btn-block" disabled={state === "sending"}>
-        {state === "sending" ? "Mengirim…" : "Kirim tautan masuk"}
+        {state === "sending" ? "Sending…" : "Send sign-in link"}
       </button>
       {state === "error" && (
         <div className="result err" role="alert">
-          <p>Gagal masuk. Coba kirim ulang tautannya.</p>
+          <p>Sign-in failed. Send the link again.</p>
         </div>
       )}
     </form>

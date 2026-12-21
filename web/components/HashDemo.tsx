@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { countChanged, hashText } from "@/lib/hash";
 import { SphragisMark } from "./SphragisMark";
 
-const START = "Bab 1. Hujan turun di Braga sejak pagi.";
+const START = "Chapter 1. It had been raining over the harbour since dawn.";
 
 /** Demo di beranda: ketik apa saja, sidik digitalnya dihitung ulang di perangkat. */
 export function HashDemo() {
@@ -30,7 +30,7 @@ export function HashDemo() {
     <div className="demo">
       <div className="demo-head">
         <label htmlFor="demo-text" className="demo-label">
-          Coba ubah satu huruf
+          Try changing one letter
         </label>
         <SphragisMark size={36} className="demo-stamp" />
       </div>
@@ -43,7 +43,7 @@ export function HashDemo() {
         aria-describedby="demo-out"
       />
       <div className="demo-out" id="demo-out">
-        <span className="demo-out-label">Sidik digital (SHA-256)</span>
+        <span className="demo-out-label">Fingerprint (SHA-256)</span>
         <p className="demo-hash" aria-live="polite" aria-atomic="true">
           {hex
             ? hex.split("").map((c, i) => (
@@ -51,12 +51,12 @@ export function HashDemo() {
                   {c}
                 </span>
               ))
-            : "Menghitung…"}
+            : "Calculating…"}
         </p>
         <p className="demo-note">
           {prevHex
-            ? `${changed} dari 64 karakter berubah. Karena itu, file aslimu harus disimpan persis seperti saat dicatat.`
-            : "Dihitung di perangkatmu. Teks ini tidak dikirim ke mana pun."}
+            ? `${changed} of 64 characters changed. That is why you must keep your original file exactly as it was when recorded.`
+            : "Calculated on your device. This text is not sent anywhere."}
         </p>
       </div>
     </div>

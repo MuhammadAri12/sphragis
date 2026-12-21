@@ -126,7 +126,7 @@ export async function anchorBatch(deps: Deps): Promise<AnchorResult> {
   for (let i = 0; i < toSend.length; i++) {
     const rec = after[i];
     if (!rec) {
-      await db.update(toSend[i].id, { status: "failed", error: "Tidak ditemukan di chain setelah transaksi sukses" });
+      await db.update(toSend[i].id, { status: "failed", error: "Not found on chain after a successful transaction" });
       continue;
     }
     await settle(toSend[i], rec, { hash: txHash, block: Number(receipt.blockNumber) });

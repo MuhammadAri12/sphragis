@@ -10,9 +10,9 @@ const sans = IBM_Plex_Sans({ variable: "--font-sans", subsets: ["latin"], weight
 const mono = IBM_Plex_Mono({ variable: "--font-mono", subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
-  title: "Sphragis — bukti waktu untuk karyamu",
+  title: "Sphragis — proof of time for your work",
   description:
-    "Catat sidik digital desain, tulisan, atau kode ke blockchain. Kalau karyamu dijiplak, kamu punya bukti siapa yang lebih dulu.",
+    "Record the fingerprint of your designs, writing, or code on a blockchain. If your work is copied, you can prove who had it first.",
 };
 
 export const viewport: Viewport = {
@@ -24,11 +24,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
       <body>
         <header className="site-header">
           <div className="container">
-            <Link href="/" className="brand" aria-label="Sphragis, ke beranda">
+            <Link href="/" className="brand" aria-label="Sphragis home">
               <SphragisMark size={28} className="brand-mark" />
               <span className="brand-name">Sphragis</span>
             </Link>
@@ -43,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               Sphragis
             </span>
             <p>
-              Mencatat sidik digital karya ke blockchain publik. Pelengkap, bukan pengganti, pendaftaran hak cipta resmi.
+              Records fingerprints of creative work on a public blockchain. A complement to official copyright registration, not a replacement.
             </p>
           </div>
         </footer>

@@ -10,19 +10,19 @@ export function RecordFacts({ record, txHash }: { record: ChainRecord; txHash?: 
   return (
     <dl className="facts">
       <div>
-        <dt>Waktu</dt>
+        <dt>Time</dt>
         <dd>
-          {w.wib}
+          {w.utc}
           <br />
-          <span className="muted small">{w.utc}</span>
+          <span className="muted small">{w.wib}</span>
         </dd>
       </div>
       <div>
-        <dt>Sidik digital</dt>
+        <dt>Fingerprint</dt>
         <dd className="mono">{record.hash}</dd>
       </div>
       <div>
-        <dt>Pencatat</dt>
+        <dt>Recorded by</dt>
         <dd className="mono">
           {addrUrl ? (
             <a href={addrUrl} target="_blank" rel="noreferrer">
@@ -34,12 +34,12 @@ export function RecordFacts({ record, txHash }: { record: ChainRecord; txHash?: 
         </dd>
       </div>
       <div>
-        <dt>Jaringan</dt>
+        <dt>Network</dt>
         <dd>{chain.name}</dd>
       </div>
       {txHash && (
         <div>
-          <dt>Transaksi</dt>
+          <dt>Transaction</dt>
           <dd className="mono">
             {txUrl ? (
               <a href={txUrl} target="_blank" rel="noreferrer">
