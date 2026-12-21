@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import type { Profile } from "@/lib/profile";
 import { ProfileSettings } from "./ProfileSettings";
-import { ACCOUNT_QUOTA } from "@/lib/works";
+import { BuyQuota } from "./BuyQuota";
+import { accountQuota } from "@/lib/quota";
+import { quotaPackage } from "@/lib/payment";
 import type { Metadata } from "next";
 import { NotConfigured } from "@/components/NotConfigured";
 import { supabaseConfigured } from "@/lib/supabase/config";
@@ -43,19 +45,22 @@ async function Works() {
         <p>Could not load your works: {error.message}</p>
       </div>
     );
-  const used = Math.min(count ?? data?.length ?? 0, ACCOUNT_QUOTA);
+  const quota = await accountQuota(user.id);
+  const used = Math.min(count ?? data?.length ?? 0, quota);
+  const pkg = quotaPackage();
   return (
     <>
       <div className="account-bar">
         <span>
           Signed in as <strong>{user.email ?? "an account without email"}</strong>
         </span>
-        <span className="quota" aria-label={`${used} of ${ACCOUNT_QUOTA} works used`}>
-          {Array.from({ length: ACCOUNT_QUOTA }, (_, i) => (
+        <span className="quota" aria-label={`${used} of ${quota} works used`}>
+          {Array.from({ length: Math.min(quota, 10) }, (_, i) => (
             <span key={i} className="quota-pip" data-used={i < used} aria-hidden />
           ))}
-          {used} of {ACCOUNT_QUOTA} works used
+          {used} of {quota} works used
         </span>
+        {pkg && used >= quota - 1 && <BuyQuota works={pkg.works} price={pkg.price} />}
         <form action="/auth/logout" method="post">
           <button type="submit" className="btn btn-ghost btn-sm">
             Sign out

@@ -1,4 +1,5 @@
 import { lookupHash } from "@/lib/chain";
+import { accountQuota } from "@/lib/quota";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { currentUser } from "@/lib/supabase/server";
 import { handlePostWork, type WorkStatus } from "@/lib/works";
@@ -7,10 +8,12 @@ export async function POST(req: Request) {
   return handlePostWork(req, {
     getUserId: async () => (await currentUser())?.id ?? null,
     lookupHash: (hash) => lookupHash(hash),
-    insertWork: async ({ userId, hash, title, description, category, tags, collaborators, parentId }) => {
+    getQuota: accountQuota,
+    insertWork: async ({ userId, hash, title, description, category, tags, collaborators, parentId, phash }) => {
       const db = supabaseAdmin();
       // Dicoba dari yang paling lengkap: kolom yang belum ada (migrasi 0005/0006 belum dijalankan) dilewati.
       const attempts: Record<string, unknown>[] = [
+        { user_id: userId, hash, title, description, category, tags, collaborators, parent_id: parentId, phash },
         { user_id: userId, hash, title, description, category, tags, collaborators, parent_id: parentId },
         { user_id: userId, hash, title, description, category, tags },
         { user_id: userId, hash, title },
@@ -19,7 +22,7 @@ export async function POST(req: Request) {
       let error: { message: string; code?: string } | null = null;
       for (const row of attempts) {
         ({ data, error } = await db.from("works").insert(row).select("id").single());
-        const missingColumn = error && error.code !== "23505" && /description|category|tags|collaborators|parent_id/.test(error.message);
+        const missingColumn = error && error.code !== "23505" && /description|category|tags|collaborators|parent_id|phash/.test(error.message);
         if (!missingColumn) break;
       }
       if (!error && data) return { id: data.id as string };

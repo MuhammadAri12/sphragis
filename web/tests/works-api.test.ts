@@ -42,15 +42,15 @@ describe("POST /api/works", () => {
     const res = await handlePostWork(req({ hash: HASH.toUpperCase().replace("0X", ""), title: "  Logo Kopi  " }), d);
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ id: "w1", status: "pending" });
-    expect(d.insertWork).toHaveBeenCalledWith({ userId: "user-1", hash: HASH, title: "Logo Kopi", description: null, category: null, tags: [], collaborators: [], parentId: null });
+    expect(d.insertWork).toHaveBeenCalledWith({ userId: "user-1", hash: HASH, title: "Logo Kopi", description: null, category: null, tags: [], collaborators: [], parentId: null, phash: null });
   });
 
   it("judul kosong disimpan sebagai null dan dipotong 200 karakter", async () => {
     const d = deps();
     await handlePostWork(req({ hash: HASH, title: "   " }), d);
-    expect(d.insertWork).toHaveBeenLastCalledWith({ userId: "user-1", hash: HASH, title: null, description: null, category: null, tags: [], collaborators: [], parentId: null });
+    expect(d.insertWork).toHaveBeenLastCalledWith({ userId: "user-1", hash: HASH, title: null, description: null, category: null, tags: [], collaborators: [], parentId: null, phash: null });
     await handlePostWork(req({ hash: HASH, title: "a".repeat(300) }), d);
-    expect(d.insertWork).toHaveBeenLastCalledWith({ userId: "user-1", hash: HASH, title: "a".repeat(200), description: null, category: null, tags: [], collaborators: [], parentId: null });
+    expect(d.insertWork).toHaveBeenLastCalledWith({ userId: "user-1", hash: HASH, title: "a".repeat(200), description: null, category: null, tags: [], collaborators: [], parentId: null, phash: null });
   });
 
   it("sudah di chain milik pihak lain → 409 ALREADY_ON_CHAIN mine:false, tidak disimpan", async () => {
@@ -101,14 +101,14 @@ describe("POST /api/works", () => {
     const d = deps({ countWorks: async () => 1, insertWork: vi.fn(async () => ({ quotaFull: true as const })) });
     const res = await handlePostWork(req({ hash: HASH }), d);
     expect(res.status).toBe(429);
-    expect((await res.json()).error).toBe("Each account can record up to 2 works. You have used both.");
+    expect((await res.json()).error).toBe("Your account can record up to 2 works, and you have used them all.");
   });
 
   it("akun yang sudah punya 2 karya ditolak → 429, tidak disimpan", async () => {
     const d = deps({ countWorks: async () => 2 });
     const res = await handlePostWork(req({ hash: HASH }), d);
     expect(res.status).toBe(429);
-    expect((await res.json()).error).toBe("Each account can record up to 2 works. You have used both.");
+    expect((await res.json()).error).toBe("Your account can record up to 2 works, and you have used them all.");
     expect(d.insertWork).not.toHaveBeenCalled();
   });
 

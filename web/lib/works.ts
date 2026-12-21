@@ -18,6 +18,8 @@ export type PostWorkDeps = {
   } & WorkMeta) => Promise<{ id: string } | { duplicateOf: string; status: WorkStatus } | { quotaFull: true }>;
   /** Jumlah seluruh karya milik pengguna, semua status (untuk kuota). */
   countWorks: (userId: string) => Promise<number>;
+  /** Kuota akun (gratis + yang dibeli). Default ACCOUNT_QUOTA. */
+  getQuota?: (userId: string) => Promise<number>;
   /** Kembalikan baris yang gagal ke antrean. */
   requeueWork: (id: string) => Promise<void>;
   salt?: string;
@@ -31,6 +33,8 @@ export type WorkMeta = {
   tags: string[];
   collaborators: string[];
   parentId: string | null;
+  /** Sidik jari visual gambar (lib/similar.ts), atau null. */
+  phash: string | null;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -55,6 +59,7 @@ export function parseWorkMeta(body: {
   tags?: unknown;
   collaborators?: unknown;
   parentId?: unknown;
+  phash?: unknown;
 }): WorkMeta {
   const d = typeof body.description === "string" ? body.description.trim().slice(0, 1000) : "";
   const category = CATEGORIES.includes(body.category as Category) ? (body.category as Category) : null;
@@ -64,6 +69,7 @@ export function parseWorkMeta(body: {
     tags: list(body.tags, 10, 30, true),
     collaborators: list(body.collaborators, 10, 60, false),
     parentId: typeof body.parentId === "string" && UUID.test(body.parentId) ? body.parentId.toLowerCase() : null,
+    phash: typeof body.phash === "string" && /^[0-9a-f]{16}$/.test(body.phash) ? body.phash : null,
   };
 }
 
@@ -72,15 +78,15 @@ export const ACCOUNT_QUOTA = 2;
 
 const json = (body: unknown, status: number) => Response.json(body, { status });
 
-const quotaFull = () =>
-  json({ error: `Each account can record up to ${ACCOUNT_QUOTA} works. You have used both.` }, 429);
+const quotaFull = (quota = ACCOUNT_QUOTA) =>
+  json({ error: `Your account can record up to ${quota} works, and you have used them all.`, code: "QUOTA_FULL" }, 429);
 
 /** Logika POST /api/works, terpisah dari Supabase agar bisa dites. */
 export async function handlePostWork(req: Request, deps: PostWorkDeps): Promise<Response> {
   const userId = await deps.getUserId();
   if (!userId) return json({ error: "Please sign in first" }, 401);
 
-  let body: { hash?: unknown; title?: unknown; description?: unknown; category?: unknown; tags?: unknown; collaborators?: unknown; parentId?: unknown };
+  let body: { hash?: unknown; title?: unknown; description?: unknown; category?: unknown; tags?: unknown; collaborators?: unknown; parentId?: unknown; phash?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -96,7 +102,8 @@ export async function handlePostWork(req: Request, deps: PostWorkDeps): Promise<
   const rawTitle = typeof body.title === "string" ? body.title.trim() : "";
   const title = rawTitle ? rawTitle.slice(0, 200) : null;
 
-  if ((await deps.countWorks(userId)) >= ACCOUNT_QUOTA) return quotaFull();
+  const quota = deps.getQuota ? await deps.getQuota(userId) : ACCOUNT_QUOTA;
+  if ((await deps.countWorks(userId)) >= quota) return quotaFull(quota);
 
   let record: ChainRecord | null;
   try {

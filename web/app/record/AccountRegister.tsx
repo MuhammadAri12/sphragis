@@ -8,6 +8,7 @@ import type { ChainRecord } from "@/lib/chain";
 import { formatWaktu } from "@/lib/format";
 import type { Hex32 } from "@/lib/hash";
 import { CATEGORIES } from "@/lib/works";
+import { imageDHash } from "@/lib/similar";
 
 export const CATEGORY_LABEL: Record<(typeof CATEGORIES)[number], string> = {
   design: "Design", writing: "Writing", code: "Code", photo: "Photo", music: "Music", video: "Video", other: "Other",
@@ -31,6 +32,22 @@ export function AccountRegister({ previous = [] }: { previous?: { id: string; ti
   const [tags, setTags] = useState("");
   const [collaborators, setCollaborators] = useState("");
   const [parentId, setParentId] = useState("");
+  const [phash, setPhash] = useState<string | null>(null);
+  const [similar, setSimilar] = useState<{ hash: string; blockTime: string; mine: boolean }[]>([]);
+
+  // Untuk gambar: cari gambar mirip yang sudah tercatat, sebelum pengguna menekan "Record".
+  async function checkSimilar(hash: Hex32, file: File) {
+    setSimilar([]);
+    const p = await imageDHash(file);
+    setPhash(p);
+    if (!p) return;
+    const res = await fetch("/api/similar", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ hash, phash: p }),
+    }).catch(() => null);
+    if (res?.ok) setSimilar((await res.json()).matches ?? []);
+  }
 
   async function submit(hash: Hex32) {
     setState({ kind: "sending" });
@@ -38,7 +55,7 @@ export function AccountRegister({ previous = [] }: { previous?: { id: string; ti
       const res = await fetch("/api/works", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ hash, title, description, category: category || null, tags, collaborators, parentId: parentId || null }),
+        body: JSON.stringify({ hash, title, description, category: category || null, tags, collaborators, parentId: parentId || null, phash }),
       });
       const body = await res.json();
       if (res.status === 201) setState({ kind: "queued" });
@@ -52,7 +69,12 @@ export function AccountRegister({ previous = [] }: { previous?: { id: string; ti
 
   return (
     <div className="stack">
-      <FileHasher onHashed={(hash, file) => setState({ kind: "ready", hash, fileName: file.name })} />
+      <FileHasher
+        onHashed={(hash, file) => {
+          setState({ kind: "ready", hash, fileName: file.name });
+          checkSimilar(hash, file);
+        }}
+      />
       {state.kind === "ready" && (
         <div className="sheet stack">
           <div>
@@ -104,6 +126,24 @@ export function AccountRegister({ previous = [] }: { previous?: { id: string; ti
             )}
           </div>
           <p className="hint">Title, description, category, tags and names stay private in your list. Only the fingerprint goes on the blockchain.</p>
+          {similar.length > 0 && (
+            <div className="result warn" role="status">
+              <h3>A similar image is already recorded</h3>
+              <p>
+                {similar.some((m) => !m.mine)
+                  ? "This image looks like one that someone else recorded. It is not the same file, so you can still record yours. Check that your drafts and source files are safe."
+                  : "This looks like a version of an image you recorded before. Consider linking it as a new version."}
+              </p>
+              <ul className="similar-list">
+                {similar.map((m) => (
+                  <li key={m.hash}>
+                    {m.mine ? "Yours" : "Someone else"}, recorded {formatWaktu(Math.floor(new Date(m.blockTime).getTime() / 1000)).utc}{" "}
+                    · <Link href={`/w/${m.hash}`}>See the record</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <button className="btn btn-seal btn-block" onClick={() => submit(state.hash)}>
             Record this work
           </button>

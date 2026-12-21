@@ -32,3 +32,10 @@ describe("certificate with collaborators and previous version", () => {
     expect(extra.length).toBeGreaterThan(plain.length);
   });
 });
+
+describe("parseWorkMeta: visual fingerprint", () => {
+  it("keeps a 16-hex phash and drops anything else", () => {
+    expect(parseWorkMeta({ phash: "00ff00ff00ff00ff" }).phash).toBe("00ff00ff00ff00ff");
+    expect(parseWorkMeta({ phash: "xyz" }).phash).toBeNull();
+  });
+});

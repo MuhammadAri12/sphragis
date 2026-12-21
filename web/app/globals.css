@@ -2354,3 +2354,10 @@ body {
 .row-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .err-text { color: var(--seal, #b3261e); }
 .public-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+
+/* ---------- Google sign-in ---------- */
+.btn-google { gap: 10px; background: var(--sheet, #fffdf7); }
+.or-line { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 13px; color: var(--ink-3, #5c5449); }
+.or-line::before, .or-line::after { content: ""; flex: 1; border-top: 1px solid var(--line, #d6ccb9); }
+.similar-list { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
+.buy-quota { display: inline-flex; flex-direction: column; gap: 4px; }
