@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_KEY, SUPABASE_URL, supabaseConfigured } from "./config";
@@ -6,6 +7,8 @@ import { SUPABASE_KEY, SUPABASE_URL, supabaseConfigured } from "./config";
 /** Klien Supabase per permintaan, memakai cookie sesi pengguna. */
 export async function supabaseServer() {
   const store = await cookies();
+  // Klien Supabase membaca Date.now(); io() menandai bahwa kode berikut berjalan saat request, bukan saat prerender.
+  await io();
   return createServerClient(SUPABASE_URL, SUPABASE_KEY, {
     cookies: {
       getAll: () => store.getAll(),
