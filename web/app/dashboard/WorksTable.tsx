@@ -10,6 +10,7 @@ import { formatWaktu, sentLabel, shortHash } from "@/lib/format";
 import type { Hex32 } from "@/lib/hash";
 import type { WorkStatus } from "@/lib/works";
 import { downloadPdf } from "@/lib/download";
+import { CertificateImage } from "./CertificateImage";
 
 export type WorkView = {
   id: string;
@@ -48,7 +49,7 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
   const [copied, setCopied] = useState<string | null>(null);
 
   const router = useRouter();
-  const [preview, setPreview] = useState<{ work: WorkView; pdfUrl: string | null } | null>(null);
+  const [preview, setPreview] = useState<{ work: WorkView; pdf: Uint8Array | null } | null>(null);
   const [toDelete, setToDelete] = useState<WorkView | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -76,19 +77,16 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
   }
 
   async function openPreview(w: WorkView) {
-    if (w.status !== "anchored") return setPreview({ work: w, pdfUrl: null });
+    if (w.status !== "anchored") return setPreview({ work: w, pdf: null });
     setBusy(w.id);
     try {
-      const bytes = await certificateBytes(w);
-      const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
-      setPreview({ work: w, pdfUrl: url });
+      setPreview({ work: w, pdf: await certificateBytes(w) });
     } finally {
       setBusy(null);
     }
   }
 
   function closePreview() {
-    if (preview?.pdfUrl) URL.revokeObjectURL(preview.pdfUrl);
     setPreview(null);
   }
 
@@ -197,7 +195,7 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
         })}
       </ul>
 
-      <Modal open={!!preview} onClose={closePreview} label="Work preview" wide={!!preview?.pdfUrl}>
+      <Modal open={!!preview} onClose={closePreview} label="Work preview" wide={!!preview?.pdf}>
         {preview && (
           <>
             <h2>{preview.work.title ?? "Untitled"}</h2>
@@ -213,20 +211,20 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
               <dt>Fingerprint</dt>
               <dd className="mono">{preview.work.hash}</dd>
             </dl>
-            {preview.pdfUrl ? (
-              <iframe className="preview-pdf" src={preview.pdfUrl} title="Certificate preview" />
+            {preview.pdf ? (
+              <CertificateImage bytes={preview.pdf} alt={`Certificate for ${preview.work.title ?? "Untitled"}`} />
             ) : (
               <p className="hint">The certificate becomes available once the work is recorded on the blockchain.</p>
             )}
             <div className="modal-actions">
-              <Link className="btn btn-ghost btn-sm" href={`/verify?hash=${preview.work.hash}`}>
-                Verify
-              </Link>
-              {preview.pdfUrl && (
-                <button className="btn btn-sm" onClick={() => certificate(preview.work)}>
+              {preview.pdf && (
+                <button className="btn btn-sm modal-primary" onClick={() => certificate(preview.work)}>
                   Download certificate
                 </button>
               )}
+              <Link className="btn btn-ghost btn-sm" href={`/verify?hash=${preview.work.hash}`}>
+                Verify
+              </Link>
               <button className="btn btn-ghost btn-sm" onClick={closePreview}>
                 Close
               </button>
@@ -256,7 +254,7 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
               <button className="btn btn-ghost btn-sm" onClick={() => setToDelete(null)} disabled={deleting}>
                 Cancel
               </button>
-              <button className="btn btn-sm btn-danger-solid" onClick={confirmDelete} disabled={deleting}>
+              <button className="btn btn-sm btn-danger-solid modal-primary" onClick={confirmDelete} disabled={deleting}>
                 {deleting ? "Deleting…" : "Delete"}
               </button>
             </div>
