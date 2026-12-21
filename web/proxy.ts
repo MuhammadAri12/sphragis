@@ -6,6 +6,15 @@ const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
 
 /** Menyegarkan sesi Supabase dan melindungi /dashboard. */
 export async function proxy(request: NextRequest) {
+  // Supabase jatuh ke Site URL (beranda) bila redirect tidak cocok; teruskan kodenya ke callback.
+  const code = request.nextUrl.searchParams.get("code");
+  if (code && request.nextUrl.pathname === "/") {
+    const callback = new URL("/auth/callback", request.url);
+    callback.searchParams.set("code", code);
+    callback.searchParams.set("next", "/dashboard");
+    return NextResponse.redirect(callback);
+  }
+
   let response = NextResponse.next({ request });
   if (!URL_ || !KEY) return response;
 
@@ -31,5 +40,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/record/:path*", "/login"],
+  matcher: ["/", "/dashboard/:path*", "/record/:path*", "/login"],
 };
