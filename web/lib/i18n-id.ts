@@ -192,8 +192,8 @@ export const ID: Record<string, string> = {
   "This file was already recorded through your account.": "File ini sudah pernah dicatat lewat akun Anda.",
   "This image looks like one that someone else recorded. It is not the same file, so you can still record yours. Check that your drafts and source files are safe.":
     "Gambar ini mirip dengan yang dicatat orang lain. File-nya tidak sama, jadi Anda tetap bisa mencatat milik Anda. Pastikan draf dan file sumber Anda tersimpan aman.",
-  "This is only a preview. Open the real email in your inbox and press Log In there. Check your spam folder if it hasn't arrived in a minute.":
-    "Ini hanya pratinjau. Buka email aslinya di kotak masuk dan tekan Log In di sana. Cek folder spam kalau belum datang dalam semenit.",
+  "This is only a preview. Open the real email in your inbox and press Sign in there. The first time, its subject is “Confirm your email address” and the link says Confirm email address. Check your spam folder if it hasn't arrived in a minute.":
+    "Ini hanya pratinjau. Buka email aslinya di kotak masuk dan tekan Sign in di sana. Saat pertama kali masuk, judulnya “Confirm your email address” dan tautannya bertuliskan Confirm email address. Cek folder spam kalau belum datang dalam semenit.",
   "This looks like a version of an image you recorded before. Consider linking it as a new version.":
     "Ini tampak seperti versi dari gambar yang pernah Anda catat. Pertimbangkan menghubungkannya sebagai versi baru.",
   "Title for the certificate": "Judul untuk sertifikat",

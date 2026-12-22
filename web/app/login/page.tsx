@@ -48,14 +48,14 @@ export default function LoginPage() {
               <SphragisMark size={28} className="mail-mark" />
               <div>
                 <span className="mail-from">Supabase Auth</span>
-                <span className="mail-subject">Your Magic Link</span>
+                <span className="mail-subject">Your sign-in link</span>
               </div>
             </div>
-            <p className="mail-body">Follow this link to login:</p>
+            <p className="mail-body">Follow the link below to sign in. This link expires shortly and can only be used once.</p>
             <span className="mail-button" aria-hidden>
-              Log In
+              Sign in
             </span>
-            <figcaption className="mail-note"><T>{"This is only a preview. Open the real email in your inbox and press Log In there. Check your spam folder if it hasn't arrived in a minute."}</T></figcaption>
+            <figcaption className="mail-note"><T>{"This is only a preview. Open the real email in your inbox and press Sign in there. The first time, its subject is “Confirm your email address” and the link says Confirm email address. Check your spam folder if it hasn't arrived in a minute."}</T></figcaption>
           </Labeled>
 
           <Labeled as="ol" className="flow" label="How signing in works">
