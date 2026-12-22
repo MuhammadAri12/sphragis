@@ -271,9 +271,12 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
           const status = w.status === "submitting" ? "pending" : w.status;
           return (
             <li key={w.id} className="work">
-              <div>
+              <div className="work-info">
                 {w.category && <span className="work-cat">{t(CATEGORY_LABEL[w.category])}</span>}
-                <h3 className="work-title">{w.title ?? <span className="untitled"><T>{"Untitled"}</T></span>}</h3>
+                <div className="work-head">
+                  <h3 className="work-title">{w.title ?? <span className="untitled"><T>{"Untitled"}</T></span>}</h3>
+                  <span className={`chip ${status}`}>{t(LABEL[w.status])}</span>
+                </div>
                 {w.description && <p className="work-desc">{w.description}</p>}
                 {w.parent_id && (
                   <p className="work-desc">
@@ -304,7 +307,6 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
                 </div>
               </div>
               <div className="work-status">
-                <span className={`chip ${status}`}>{t(LABEL[w.status])}</span>
                 {tx && (
                   <a href={tx} target="_blank" rel="noreferrer">
                     <T>{"Transaction"}</T>
@@ -320,14 +322,14 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
                 )}
               </div>
               <div className="work-action">
-                <button className="btn btn-ghost btn-sm" disabled={busy === w.id} onClick={() => openPreview(w)}>
-                  {busy === w.id ? t("Opening…") : t("Preview")}
-                </button>
                 {w.status === "anchored" && (
-                  <button className="btn btn-ghost btn-sm" disabled={busy === w.id} onClick={() => certificate(w)}>
+                  <button className="btn btn-sm work-download" disabled={busy === w.id} onClick={() => certificate(w)}>
                     {busy === w.id ? t("Creating…") : t("Download certificate")}
                   </button>
                 )}
+                <button className="btn btn-ghost btn-sm" disabled={busy === w.id} onClick={() => openPreview(w)}>
+                  {busy === w.id ? t("Opening…") : t("Preview")}
+                </button>
                 <button
                   className="btn btn-ghost btn-sm btn-danger"
                   disabled={w.status === "submitting"}

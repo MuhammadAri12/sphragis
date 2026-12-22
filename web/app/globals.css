@@ -1547,9 +1547,25 @@ main:has(> .closing) {
 .work {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s3);
+  gap: var(--s4);
   padding: var(--s5) 0;
   border-bottom: 1px solid var(--line);
+}
+
+/* Judul dan status sebaris; status turun kalau tidak muat. */
+.work-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  margin-bottom: var(--s1);
+}
+
+.work-head .work-title {
+  flex: 1 1 11rem;
+  margin: 0;
+  font-size: 1.25rem;
 }
 
 .work-title {
@@ -1574,6 +1590,7 @@ main:has(> .closing) {
   gap: 0 var(--s3);
   font-size: 0.875rem;
   color: var(--ink-3);
+  margin-top: 6px;
 }
 
 .work-hash {
@@ -1599,29 +1616,76 @@ main:has(> .closing) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s2) var(--s4);
+  gap: 0 var(--s5);
   font-size: 0.875rem;
 }
 
-.work-action {
-  display: flex;
+.work-status:empty {
+  display: none;
 }
 
-@media (min-width: 760px) {
+.work-status a,
+.work-status .public-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin: 0;
+  font-size: inherit;
+  font-weight: 500;
+}
+
+.work-status .public-toggle {
+  gap: var(--s2);
+}
+
+.work-status .public-toggle input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--seal);
+}
+
+/* Lebar: tautan di kiri, tombol di kanan, satu baris di bawah judul. */
+@media (min-width: 960px) {
   .work {
-    grid-template-columns: minmax(0, 1fr) minmax(150px, auto) minmax(190px, auto);
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--s6);
+    column-gap: var(--s6);
+  }
+
+  .work-info {
+    grid-column: 1 / -1;
   }
 
   .work-action {
-    justify-content: flex-end;
+    grid-column: 2;
   }
 }
 
-@media (max-width: 759px) {
+/* HP: unduh selebar layar, dua tombol lain berbagi baris di bawahnya. */
+@media (max-width: 559px) {
+  .work .work-action {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
   .work-action .btn {
     width: 100%;
+    min-height: 44px;
+  }
+
+  .work-action .work-download {
+    grid-column: 1 / -1;
+  }
+
+  .work-status a,
+  .work-status .public-toggle {
+    min-height: 44px;
+  }
+
+  .work-status .public-toggle {
+    flex-basis: 100%;
   }
 }
 
@@ -2167,7 +2231,6 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s2);
-  justify-content: flex-end;
 }
 .btn-danger {
   color: var(--seal-deep);
