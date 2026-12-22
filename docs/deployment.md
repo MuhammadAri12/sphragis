@@ -117,6 +117,17 @@ jobs:
 
 Store `CRON_SECRET` under the repository's *Settings → Secrets and variables → Actions*.
 
+### The daily health check
+
+`/api/cron/health` runs once a day, two hours after the anchor job. It checks that the database and sign-in respond, that
+the relayer wallet has enough ETH, and that no work is stuck or failed. It emails you **only when something is wrong**.
+
+Set `RESEND_API_KEY`, `EMAIL_FROM` and `ALERT_EMAIL` to receive the emails; without them problems only appear in the Vercel
+logs. Setting the first two also turns on the "your work is recorded" email for users. `RELAYER_MIN_BALANCE_ETH` changes
+the balance limit (default 0.005).
+
+The check runs on Vercel itself, so it cannot report an outage of Vercel or of the whole project.
+
 ## 6. Check it
 
 1. Open `/verify` and check any file: it should say **Not recorded yet**, which proves the chain is reachable.

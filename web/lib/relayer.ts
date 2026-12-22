@@ -169,14 +169,14 @@ async function findTx(client: PublicClient, address: `0x${string}`, hash: Hex32,
   }
 }
 
-/** Logika GET /api/cron/anchor: cek bearer CRON_SECRET lalu jalankan relayer. */
-export async function handleCronRequest(req: Request, secret: string, run: () => Promise<AnchorResult>): Promise<Response> {
+/** Logika GET /api/cron/*: cek bearer CRON_SECRET lalu jalankan tugasnya. */
+export async function handleCronRequest(req: Request, secret: string, run: () => Promise<unknown>, name = "anchor"): Promise<Response> {
   const auth = req.headers.get("authorization");
   if (!secret || auth !== `Bearer ${secret}`) return Response.json({ error: "Unauthorized" }, { status: 401 });
   try {
     return Response.json(await run());
   } catch (e) {
-    console.error("[anchor] gagal:", e);
+    console.error(`[${name}] gagal:`, e);
     // Respons ini hanya terlihat oleh pemegang CRON_SECRET (log Vercel Cron), jadi pesan lengkap aman di sini.
     return Response.json({ error: (e as Error).message.slice(0, 500), code: classifyError(e) }, { status: 500 });
   }

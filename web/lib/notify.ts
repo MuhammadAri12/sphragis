@@ -3,7 +3,7 @@ import { formatWaktu } from "@/lib/format";
 /** Email "karya sudah tercatat". Dikirim lewat Resend, hanya kalau RESEND_API_KEY dan EMAIL_FROM diisi. */
 type Input = { title: string | null; hash: string; blockTime: string };
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export function recordedEmail(i: Input & { origin: string }) {
   const when = formatWaktu(Math.floor(new Date(i.blockTime).getTime() / 1000));
@@ -42,10 +42,20 @@ export async function sendRecordedEmail(
   const env = deps.env ?? (process.env as Env);
   if (!env.RESEND_API_KEY || !env.EMAIL_FROM) return false;
   const m = recordedEmail({ ...i, origin: env.SITE_URL || "https://sphragis.ariwzz.site" });
+  return sendMail({ to: i.to, ...m }, { fetch: deps.fetch, env });
+}
+
+/** Kirim satu email lewat Resend. false kalau belum diatur atau ditolak. */
+export async function sendMail(
+  m: { to: string; subject: string; text: string; html: string },
+  deps: { fetch?: typeof fetch; env: Env }
+): Promise<boolean> {
+  const { env } = deps;
+  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) return false;
   const res = await (deps.fetch ?? fetch)("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: env.EMAIL_FROM, to: [i.to], subject: m.subject, text: m.text, html: m.html }),
+    body: JSON.stringify({ from: env.EMAIL_FROM, to: [m.to], subject: m.subject, text: m.text, html: m.html }),
   });
   return res.ok;
 }
