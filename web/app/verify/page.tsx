@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Limitations } from "@/components/Limitations";
 import { VerifyPanel } from "./VerifyPanel";
-import { T } from "@/lib/i18n";
+import { Labeled, T } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "Verify a work — Sphragis" };
 
@@ -21,11 +21,11 @@ export default function VerifyPage(props: PageProps<"/verify">) {
         </p>
       </header>
       <div className="split">
-        <section aria-label="Verification">
+        <Labeled as="section" label="Verification">
           <Suspense fallback={<p className="status-line"><T>{"Loading…"}</T></p>}>
             <Panel searchParams={props.searchParams} />
           </Suspense>
-        </section>
+        </Labeled>
         <aside>
           <Limitations />
         </aside>

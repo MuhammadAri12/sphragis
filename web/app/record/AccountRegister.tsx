@@ -106,7 +106,7 @@ export function AccountRegister({ previous = [] }: { previous?: { id: string; ti
             </div>
             <div>
               <label htmlFor="tags"><T>{"Tags"}</T></label>
-              <input id="tags" type="text" maxLength={320} value={tags} onChange={(e) => setTags(e.target.value)} placeholder="logo, client, final" aria-describedby="tags-hint" />
+              <input id="tags" type="text" maxLength={320} value={tags} onChange={(e) => setTags(e.target.value)} placeholder={t("logo, client, final")} aria-describedby="tags-hint" />
               <span id="tags-hint" className="hint"><T>{"Separate with commas. Up to 10."}</T></span>
             </div>
           </div>

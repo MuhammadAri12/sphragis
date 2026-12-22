@@ -10,7 +10,7 @@ import { NotConfigured } from "@/components/NotConfigured";
 import { supabaseConfigured } from "@/lib/supabase/config";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { WorksTable, type WorkView } from "./WorksTable";
-import { T } from "@/lib/i18n";
+import { Labeled, T } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "My works — Sphragis" };
 
@@ -55,12 +55,12 @@ async function Works() {
         <span>
           <T>{"Signed in as"}</T>{" "}<strong>{user.email ?? <T>{"an account without email"}</T>}</strong>
         </span>
-        <span className="quota" aria-label={`${used} of ${quota} works used`}>
+        <Labeled as="span" className="quota" label="{used} of {quota} works used" vars={{ used, quota }}>
           {Array.from({ length: Math.min(quota, 10) }, (_, i) => (
             <span key={i} className="quota-pip" data-used={i < used} aria-hidden />
           ))}
           <T vars={{ used, quota }}>{"{used} of {quota} works used"}</T>
-        </span>
+        </Labeled>
         {pkg && used >= quota - 1 && <BuyQuota works={pkg.works} price={pkg.price} />}
         <form action="/auth/logout" method="post">
           <button type="submit" className="btn btn-ghost btn-sm">

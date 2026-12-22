@@ -227,7 +227,7 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
       <div className="works-filters" role="search" aria-label={t("Filter your works")}>
         <div className="wf-search">
           <label htmlFor="wq"><T>{"Search"}</T></label>
-          <input id="wq" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Title, tag, description or hash" />
+          <input id="wq" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Title, tag, description or hash")} />
         </div>
         <div>
           <label htmlFor="wst"><T>{"Status"}</T></label>
@@ -311,7 +311,7 @@ export function WorksTable({ works, email }: { works: WorkView[]; email: string 
                   </a>
                 )}
                 {w.status === "duplicate" && <Link href={`/verify?hash=${w.hash}`}><T>{"View record"}</T></Link>}
-                {w.status === "anchored" && <Link href={`/w/${w.hash}`}>Public link &amp; badge</Link>}
+                {w.status === "anchored" && <Link href={`/w/${w.hash}`}><T>{"Public link & badge"}</T></Link>}
                 {w.status === "anchored" && w.is_public !== undefined && (
                   <label className="public-toggle">
                     <input type="checkbox" checked={publicIds.has(w.id)} onChange={(e) => togglePublic(w, e.target.checked)} />

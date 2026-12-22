@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { T } from "@/lib/i18n";
+import { T, useT } from "@/lib/i18n";
 
 export function CatatTabs({ account, wallet }: { account: ReactNode; wallet: ReactNode }) {
+  const t = useT();
   const [tab, setTab] = useState<"account" | "wallet">("account");
   return (
     <div>
-      <div className="segmented" role="tablist" aria-label="How to record">
+      <div className="segmented" role="tablist" aria-label={t("How to record")}>
         <button role="tab" id="tab-account" aria-controls="panel-account" aria-selected={tab === "account"} onClick={() => setTab("account")}>
           <span><T>{"With an account"}</T></span>
           <small><T>{"Free, up to 2 works"}</T></small>

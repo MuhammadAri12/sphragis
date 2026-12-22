@@ -4,7 +4,7 @@ import { supabaseConfigured } from "@/lib/supabase/config";
 import { LoginForm } from "./LoginForm";
 import { NotConfigured } from "@/components/NotConfigured";
 import { SphragisMark } from "@/components/SphragisMark";
-import { T } from "@/lib/i18n";
+import { Labeled, T } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "Sign in — Sphragis" };
 
@@ -24,7 +24,7 @@ export default function LoginPage() {
       </header>
 
       <div className="split">
-        <section aria-label="Sign-in form" className="login-main">
+        <Labeled as="section" label="Sign-in form" className="login-main">
           <div className="sheet">{supabaseConfigured() ? <LoginForm /> : <NotConfigured />}</div>
 
           <ul className="assurances">
@@ -39,10 +39,10 @@ export default function LoginPage() {
           <p className="login-alt">
             <span><T>{"Rather not make an account?"}</T></span> <Link href="/record"><T>{"Record with your own wallet"}</T></Link>
           </p>
-        </section>
+        </Labeled>
 
         <aside className="stack">
-          <figure className="mail-card" aria-label="Example of the sign-in email">
+          <Labeled as="figure" className="mail-card" label="Example of the sign-in email">
             <span className="mail-example"><T>{"Example email"}</T></span>
             <div className="mail-head">
               <SphragisMark size={28} className="mail-mark" />
@@ -56,9 +56,9 @@ export default function LoginPage() {
               Log In
             </span>
             <figcaption className="mail-note"><T>{"This is only a preview. Open the real email in your inbox and press Log In there. Check your spam folder if it hasn't arrived in a minute."}</T></figcaption>
-          </figure>
+          </Labeled>
 
-          <ol className="flow" aria-label="How signing in works">
+          <Labeled as="ol" className="flow" label="How signing in works">
             {flow.map((f, i) => (
               <li key={f.title}>
                 <span className="flow-num" aria-hidden>
@@ -68,7 +68,7 @@ export default function LoginPage() {
                 <p><T>{f.body}</T></p>
               </li>
             ))}
-          </ol>
+          </Labeled>
         </aside>
       </div>
     </div>

@@ -7,7 +7,7 @@ import { lookupHash, type ChainRecord } from "@/lib/chain";
 import { formatWaktu } from "@/lib/format";
 import { normalizeHash, type Hex32 } from "@/lib/hash";
 import { EmbedCode } from "./EmbedCode";
-import { T } from "@/lib/i18n";
+import { Labeled, T } from "@/lib/i18n";
 
 // Halaman per hash selalu dibaca saat diminta, tidak di-prerender.
 export const instant = false;
@@ -60,13 +60,13 @@ async function Record({ params }: Pick<PageProps<"/w/[hash]">, "params">) {
 
       {record && hash && (
         <div className="split">
-          <section className="sheet stack" aria-label="Record">
+          <Labeled as="section" className="sheet stack" label="Public record">
             <RecordFacts record={record} />
             <p className="hint">
-              To check a copy of the file yourself, open it on the{" "}
+              <T>{"To check a copy of the file yourself, open it on the"}</T>{" "}
               <Link href={`/verify?hash=${hash}`}><T>{"Verify page"}</T></Link><T>{". The file never leaves your device."}</T>
             </p>
-          </section>
+          </Labeled>
           <aside className="stack">
             <div className="sheet stack">
               <h2 className="sheet-title"><T>{"Show it on your portfolio"}</T></h2>

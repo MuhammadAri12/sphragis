@@ -6,7 +6,7 @@ import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { AccountRegister } from "./AccountRegister";
 import { CatatTabs } from "./CatatTabs";
 import { WalletRegister } from "./WalletRegister";
-import { T } from "@/lib/i18n";
+import { Labeled, T } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "Record a work — Sphragis" };
 
@@ -41,7 +41,7 @@ export default function CatatPage() {
         <p className="lead"><T>{"Choose a design, text, or code file. Its fingerprint is recorded on a blockchain together with the time."}</T></p>
       </header>
       <div className="split">
-        <section aria-label="Recording form">
+        <Labeled as="section" label="Recording form">
           <CatatTabs
             account={
               <Suspense fallback={<p className="status-line"><T>{"Loading…"}</T></p>}>
@@ -50,7 +50,7 @@ export default function CatatPage() {
             }
             wallet={<WalletRegister />}
           />
-        </section>
+        </Labeled>
         <aside>
           <Limitations />
         </aside>

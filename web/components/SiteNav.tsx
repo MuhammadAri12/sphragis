@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { setLang, useLang, useT } from "@/lib/i18n";
+import { translateTitle } from "@/lib/i18n-core";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -19,6 +20,17 @@ export function SiteNav() {
   const lang = useLang();
   useEffect(() => {
     document.documentElement.lang = lang;
+  }, [lang]);
+  // Judul tab ditulis server dalam bahasa Inggris; terjemahkan lagi setiap kali Next menggantinya.
+  useEffect(() => {
+    const sync = () => {
+      const next = translateTitle(document.title, lang);
+      if (next !== document.title) document.title = next;
+    };
+    sync();
+    const seen = new MutationObserver(sync);
+    seen.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => seen.disconnect();
   }, [lang]);
   const [openOn, setOpenOn] = useState<string | null>(null);
   // Menu hanya terbuka di halaman tempat ia dibuka; pindah halaman otomatis menutupnya.

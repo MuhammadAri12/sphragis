@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useSyncExternalStore, type HTMLAttributes, type ReactNode } from "react";
 import { translate, type Lang } from "./i18n-core";
 
 const KEY = "sphragis:lang";
@@ -41,4 +41,14 @@ export function useT() {
 /** Untuk server component: <T>Record a work</T> atau <T vars={{ n: 2 }}>{"Up to {n} works"}</T>. */
 export function T({ children, vars }: { children: string; vars?: Record<string, string | number> }): ReactNode {
   return useT()(children, vars);
+}
+
+/** Elemen dengan aria-label yang ikut diterjemahkan, untuk server component. */
+export function Labeled({
+  as: Tag,
+  label,
+  vars,
+  ...rest
+}: { as: "section" | "figure" | "ol" | "span"; label: string; vars?: Record<string, string | number> } & HTMLAttributes<HTMLElement>) {
+  return <Tag aria-label={useT()(label, vars)} {...rest} />;
 }

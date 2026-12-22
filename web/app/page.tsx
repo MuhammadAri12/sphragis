@@ -3,7 +3,7 @@ import QRCode from "qrcode";
 import { HashDemo } from "@/components/HashDemo";
 import { Limitations } from "@/components/Limitations";
 import { SphragisMark } from "@/components/SphragisMark";
-import { T } from "@/lib/i18n";
+import { Labeled, T } from "@/lib/i18n";
 
 const steps = [
   {
@@ -140,7 +140,7 @@ export default async function Home() {
             <h2 id="trail"><T>{"A trail of versions tells the story."}</T></h2>
             <p><T>{"One record proves a date. Several records in a row show that the work grew in your hands."}</T></p>
           </div>
-          <ol className="trail" aria-label="Example version trail for a book cover">
+          <Labeled as="ol" className="trail" label="Example version trail for a book cover">
             {trail.map((t) => (
               <li key={t.what}>
                 <time>
@@ -157,7 +157,7 @@ export default async function Home() {
               <h3><T>{"A similar cover shows up in an online shop"}</T></h3>
               <p><T>{"You show the three records above. Who came first is clear."}</T></p>
             </li>
-          </ol>
+          </Labeled>
         </section>
 
         <section className="section cert-section" aria-labelledby="certificate">
@@ -170,7 +170,7 @@ export default async function Home() {
               <li><T>{"Ready to print or attach to an email"}</T></li>
             </ul>
           </div>
-          <figure className="cert" aria-label="Sample certificate">
+          <Labeled as="figure" className="cert" label="Sample certificate">
             <div className="cert-top">
               <span className="cert-brand">Sphragis</span>
               <SphragisMark size={52} className="cert-mark" />
@@ -195,7 +195,7 @@ export default async function Home() {
               <span><T>{"Scan to check this record on the blockchain."}</T></span>
             </div>
             <figcaption className="cert-sample"><T>{"Sample"}</T></figcaption>
-          </figure>
+          </Labeled>
         </section>
 
         <section className="section" aria-labelledby="faq">
